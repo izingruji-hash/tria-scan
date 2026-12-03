@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLS นัดแพทย์</title>
+<meta name="apple-mobile-web-app-title" content="PLS นัดแพทย์">
+<meta name="theme-color" content="#1b2f63">
+<link rel="apple-touch-icon" href="nad-apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="nad-icon-192.png?v=3">
+<link rel="manifest" href="nad-manifest.json">
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyL1dw0FgfiAsTV5SSqJnZvdZjfvJsPQ8EWf34Y01zQLH884W6WTBHyGeifYw1-76HPgQ/exec';
+  var setup = /[?&]setup/.test(location.search);
+  if (!setup) { location.replace(APP_URL); }
+  else { history.replaceState(null, '', 'nad.html'); }
+</script>
+<style>
+  body{margin:0;font-family:-apple-system,"Sarabun",sans-serif;background:#eaf0fa;color:#222;text-align:center}
+  .box{max-width:420px;margin:0 auto;padding:32px 20px}
+  img{width:120px;border-radius:26px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  h1{color:#1b2f63;font-size:22px;margin:18px 0 6px}
+  .step{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;text-align:left;font-size:16px;line-height:1.6}
+  a.btn{display:block;background:#1b2f63;color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-size:17px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="nad-icon-512.png?v=3" alt="">
+  <h1>เพิ่ม "PLS นัดแพทย์" ลงหน้าจอโทรศัพท์</h1>
+  <div class="step"><b>iPhone (Safari):</b> กดปุ่มแชร์ ⬆️ → <b>เพิ่มไปยังหน้าจอโฮม</b> → เพิ่ม</div>
+  <div class="step"><b>Android (Chrome):</b> กดเมนู ⋮ → <b>เพิ่มลงในหน้าจอหลัก</b></div>
+  <div class="step">เสร็จแล้วกดไอคอนบนหน้าจอ จะเปิดตารางนัดแพทย์ให้ทันที</div>
+  <a class="btn" href="#" onclick="location.href=APP_URL;return false;">เปิดตารางนัดแพทย์ตอนนี้</a>
+</div>
+</body>
+</html>
