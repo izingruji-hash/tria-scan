@@ -42,6 +42,15 @@
   table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
   td,th{padding:7px 5px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
   #toast{position:fixed;left:12px;right:12px;bottom:70px;padding:14px;border-radius:12px;color:#fff;font-weight:700;text-align:center;display:none;z-index:9}
+.stk{background:#fff;border-radius:10px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;gap:10px;align-items:center}
+  .stk .n{flex:1;min-width:0}.stk{color:var(--ink)}.stk .n b{display:block;font-size:15px;color:var(--ink)}.stk .n small{color:var(--mute)}
+  .stk .nums{font-size:12px;color:var(--mute);text-align:right;line-height:1.5;white-space:nowrap}
+  .stk .bal{min-width:64px;text-align:center;font-size:22px;font-weight:800;color:var(--brown);line-height:1.1}
+  .stk .bal small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+  .stk.low{border-left:6px solid var(--bad)}.stk.low .bal{color:var(--bad)}.stk.neg .bal{color:var(--warn)}
+  .chips{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.chips button{padding:8px 12px;border-radius:16px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:14px;color:#245a40}
+  .chips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.sum div{background:#fff;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink)}
   .hide{display:none}
   .list button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit}
 </style>
@@ -82,12 +91,21 @@
   </div>
 
   <div id="result"></div>
-  <label style="margin-top:14px"><input type="checkbox" id="auto" style="width:auto"> บันทึกอัตโนมัติเมื่อข้อมูลครบ และสแกนต่อทันที (เหมาะกับรับเข้า / ตรวจนับ)</label>
+  <label style="margin-top:14px"><input type="checkbox" id="auto" style="width:auto"> บันทึกอัตโนมัติทีละ 1 ชิ้น และสแกนต่อทันที (ใช้เมื่อสแกนทีละชิ้นจำนวนมาก)</label>
 </section>
 
-<!-- ===== แท็บใกล้หมดอายุ ===== -->
+<!-- ===== แท็บสต๊อก ===== -->
+<section id="tab-stock" class="hide">
+  <h3 style="margin:4px 0">สต๊อกคงเหลือ</h3>
+  <input id="sq" placeholder="ค้นหาชื่อรายการ" oninput="drawStock()">
+  <div class="chips"><button id="f-act" class="on" onclick="stockFilter('act')">มีการเคลื่อนไหว</button><button id="f-low" onclick="stockFilter('low')">ต่ำกว่าขั้นต่ำ</button><button id="f-all" onclick="stockFilter('all')">ทั้งหมด</button></div>
+  <div id="stockList" class="meta">กำลังโหลด…</div>
+</section>
+
+<!-- ===== แท็บวันหมดอายุ ===== -->
 <section id="tab-exp" class="hide">
-  <h3>ใกล้หมดอายุ / หมดอายุ (ยังอยู่ในสต๊อก)</h3>
+  <h3 style="margin:4px 0">วันหมดอายุของที่ยังอยู่ในสต๊อก</h3>
+  <div class="chips"><button id="e-30" class="on" onclick="expRange(30)">ภายใน 30 วัน</button><button id="e-90" onclick="expRange(90)">90 วัน</button><button id="e-180" onclick="expRange(180)">180 วัน</button><button id="e-0" onclick="expRange(0)">ทั้งหมด</button></div>
   <div id="expList" class="meta">กำลังโหลด…</div>
 </section>
 
@@ -100,7 +118,8 @@
 
 <nav>
   <button id="n-scan" class="on" onclick="tab('scan')">สแกน</button>
-  <button id="n-exp" onclick="tab('exp')">ใกล้หมดอายุ</button>
+  <button id="n-stock" onclick="tab('stock')">สต๊อก</button>
+  <button id="n-exp" onclick="tab('exp')">วันหมดอายุ</button>
   <button id="n-log" onclick="tab('log')">ล่าสุด</button>
 </nav>
 <div id="toast"></div>
@@ -139,7 +158,7 @@ function init(){
 }
 function icon(a){return{'รับเข้า':'📥','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'↩️'}[a]||''}
 function setAction(a){S.action=a;store('action',a);[].forEach.call(document.querySelectorAll('#acts button'),function(b){b.classList.toggle('on',b.dataset.a===a)});
-  a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=(a==='รับเข้า'||a==='ตรวจนับ');$('result').innerHTML=''}
+  a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=false;$('result').innerHTML=''}
 
 // ---------- กล้อง ----------
 var FORMATS=function(){var F=Html5QrcodeSupportedFormats;return[F.QR_CODE,F.DATA_MATRIX,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF]};
@@ -177,7 +196,7 @@ function render(r){
   if(r.status==='หมดอายุ')h+='<div class="alert">⛔ หมดอายุแล้ว ห้ามใช้ — ส่งคืน CSSD / แยกออก</div>';
   if(p.uid&&r.lastAction==='ใช้กับคนไข้')h+='<div class="alert">⚠️ ซองนี้ถูกบันทึกใช้แล้วเมื่อ '+esc(r.lastTime)+(r.lastHN?' (HN '+esc(r.lastHN)+')':'')+'</div>';
   h+='<div class="card '+cls+'"><h3>'+(it?esc(it.name):'รายการใหม่ (ยังไม่มีในระบบ)')+'</h3>';
-  h+='<div class="meta">รหัส: '+esc(p.key)+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+'</div>';
+  h+='<div class="meta">รหัส: '+esc(p.key)+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+(r.stock&&it?'<br><b style="color:#0f7a4f">คงเหลือตอนนี้ '+r.stock.bal+' '+esc(it.unit||'')+'</b> · รับ '+r.stock.in+' · ใช้ '+r.stock.used:'')+'</div>';
   h+='<div style="margin:6px 0"><span class="badge '+b+'">'+esc(r.status)+'</span> '+(r.lastAction?'<span class="meta">ล่าสุด: '+esc(r.lastAction)+' '+esc(r.lastTime)+'</span>':'')+'</div>';
   if(!it){
     h+='<div class="note">สแกนครั้งแรก กรุณาตั้งชื่อ ระบบจะจำไว้ใช้ครั้งต่อไป</div>';
@@ -190,9 +209,11 @@ function render(r){
     var guess=(it&&it.shelf&&S.action==='รับเข้า')?addDays(it.shelf):'';
     h+='<label>วันหมดอายุ (EXP) ตามที่พิมพ์บนซอง '+(guess?'— ตั้งค่าเริ่มต้นจากอายุ '+it.shelf+' วัน ตรวจให้ตรงสติกเกอร์':'')+'</label><input id="exp" type="date" value="'+guess+'">';
   }
-  var fixedOne=!!p.uid;
-  h+='<div class="row"><div style="flex:1"><label>จำนวน</label><input id="qty" type="number" inputmode="numeric" value="1" min="1" '+(fixedOne?'readonly':'')+'></div>';
-  h+='<div style="flex:2"><label>หมายเหตุ</label><input id="note" placeholder="(ถ้ามี)"></div></div>';
+  h+='<div class="row"><div style="flex:1.3"><label>จำนวน'+(it&&it.unit?' ('+esc(it.unit)+')':'')+'</label><div class="row" style="margin:0;gap:4px">'+
+     '<button type="button" class="btn gray sm" style="min-width:44px" onclick="stepQty(-1)">−</button>'+
+     '<input id="qty" type="number" inputmode="numeric" value="1" min="1" style="text-align:center;font-size:18px;font-weight:700">'+
+     '<button type="button" class="btn sm" style="min-width:44px" onclick="stepQty(1)">+</button></div></div>';
+  h+='<div style="flex:1"><label>หมายเหตุ</label><input id="note" placeholder="(ถ้ามี)"></div></div>';
   if(S.action==='ใช้กับคนไข้'&&!$('hn').value)h+='<div class="note">ยังไม่ได้ใส่ HN คนไข้ (ด้านบน)</div>';
   var label=r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้'?'บันทึกเป็น "ส่งคืน" แทน':'บันทึก: '+S.action;
   h+='<div class="row"><button class="btn'+(r.status==='หมดอายุ'?' red':'')+'" style="flex:2" onclick="doSave()">'+label+'</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\'">ยกเลิก</button></div></div>';
@@ -201,6 +222,7 @@ function render(r){
   var complete=it&&r.exp&&r.status!=='หมดอายุ'&&!(p.uid&&r.lastAction==='ใช้กับคนไข้')&&(S.action!=='ใช้กับคนไข้'||$('hn').value);
   if($('auto').checked&&complete)doSave();
 }
+function stepQty(d){var q=$('qty');q.value=Math.max(1,(parseInt(q.value,10)||1)+d)}
 function doSave(){
   var r=S.cur,p=r.p;if(!r)return;
   var action=(r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้')?'ส่งคืน':S.action;
@@ -208,6 +230,7 @@ function doSave(){
     hn:action==='ใช้กับคนไข้'?$('hn').value.trim():'',staff:store('staff')||'',note:$('note').value};
   if(!r.item){var n=$('nName').value.trim();if(!n){alert('กรุณาตั้งชื่อรายการ');return}
     rec.newItem={name:n,type:$('nType').value,unit:$('nUnit').value,shelf:$('nShelf')?$('nShelf').value:''}}
+  if(!(parseInt(rec.qty,10)>=1)){alert('จำนวนต้องเป็นตัวเลข 1 ขึ้นไป');return}
   if(action==='ใช้กับคนไข้'&&!rec.hn&&!confirm('ยังไม่ได้ใส่ HN บันทึกต่อหรือไม่?'))return;
   if(action==='รับเข้า'&&!rec.exp&&!confirm('ยังไม่ได้ใส่วันหมดอายุ บันทึกต่อหรือไม่?'))return;
   $('result').innerHTML='<div class="card">กำลังบันทึก…</div>';
@@ -226,12 +249,32 @@ function filterList(){var q=$('q').value.toLowerCase();$('list').innerHTML=S.ite
 function pick(code){hide('manual');S.target='item';onCode(code)}
 function useTyped(){var t=$('q').value.trim();if(!t)return;hide('manual');S.target='item';onCode(t)}
 
+var ER=30;
+function d2(iso){return iso?iso.split('-').reverse().join('/'):''}
+function dayTxt(d){return d===null||d===undefined?'':(d<0?'หมดแล้ว '+(-d)+' วัน':'เหลือ '+d+' วัน')}
+function dayCol(d){return d===null||d===undefined?'#6b6b6b':d<0?'#c62828':d<=30?'#b26a00':'#0f7a4f'}
+function expRange(n){ER=n;[30,90,180,0].forEach(function(x){$('e-'+x).classList.toggle('on',x===n)});loadExp()}
+function loadExp(){$('expList').textContent='กำลังโหลด…';run('getExpiring',S.pin,ER).then(function(L){
+  $('expList').innerHTML=L.length?L.map(function(x){return'<div class="stk"><div class="n"><b>'+esc(x.name)+'</b><small>'+esc(x.uid||(x.lot?'Lot '+x.lot:''))+'</small></div>'+
+   '<div class="nums" style="color:'+dayCol(x.days)+';font-weight:700">'+(x.exp?d2(x.exp)+'<br>'+dayTxt(x.days):'ไม่ระบุ EXP')+'</div><div class="bal">'+x.qty+'<small>คงเหลือ</small></div></div>'}).join('')
+   :'<div class="meta" style="padding:10px">'+(ER?'ไม่มีของที่หมดอายุภายใน '+ER+' วัน 👍':'ยังไม่มีของในสต๊อก')+'</div>'}).catch(function(e){$('expList').textContent=e.message||e})}
+function toggleLots(i){var el=$('lots-'+i);if(el)el.classList.toggle('hide')}
+var STK=[],SF='act';
+function stockFilter(f){SF=f;['act','low','all'].forEach(function(x){$('f-'+x).classList.toggle('on',x===f)});drawStock()}
+function loadStock(){$('stockList').textContent='กำลังโหลด…';run('getStock',S.pin).then(function(L){STK=L;drawStock()}).catch(function(e){$('stockList').textContent=e.message||e})}
+function drawStock(){var q=($('sq').value||'').toLowerCase();
+  var L=STK.filter(function(x){return(!q||(x.name+' '+x.key).toLowerCase().indexOf(q)>=0)&&(SF==='all'||(SF==='low'?x.low:(x.in||x.used||x.ret)))});
+  var tin=0,tuse=0,tlow=0;STK.forEach(function(x){tin+=x.in;tuse+=x.used;if(x.low)tlow++});
+  var h='<div class="sum"><div><b>'+tin+'</b>รับเข้ารวม</div><div><b>'+tuse+'</b>ใช้รวม</div><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ต่ำกว่าขั้นต่ำ</div></div>';
+  h+=L.length?L.map(function(x,i){var lots=(x.lots||[]);return'<div class="stk'+(x.low?' low':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap'+(lots.length?';cursor:pointer':'')+'" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+'</b><small>'+esc(x.type)+(x.min?' · ขั้นต่ำ '+x.min:'')+'</small>'+(x.nearExp?'<small style="display:block;color:'+dayCol(x.nearDays)+';font-weight:700">EXP ใกล้สุด '+d2(x.nearExp)+' ('+dayTxt(x.nearDays)+')'+(lots.length>1?' · แตะดู '+lots.length+' Lot':'')+'</small>':(x.bal>0?'<small style="display:block">ไม่ระบุ EXP</small>':''))+'</div>'+
+    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>คืน '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+(lots.length?'<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><b>'+l.qty+'</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')
+   :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการต่ำกว่าขั้นต่ำ 👍':'ไม่พบรายการ')+'</div>';
+  $('stockList').innerHTML=h}
 // ---------- แท็บ ----------
-function tab(t){['scan','exp','log'].forEach(function(x){$('tab-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)});
+function tab(t){['scan','stock','exp','log'].forEach(function(x){$('tab-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)});
   if(t!=='scan')stopScan();
-  if(t==='exp'){$('expList').textContent='กำลังโหลด…';run('getExpiring',S.pin).then(function(L){
-    $('expList').innerHTML=L.length?'<table><tr><th>รายการ</th><th>EXP</th><th>เหลือ</th><th>จำนวน</th></tr>'+L.map(function(x){var c=x.days<0?'#c62828':'#b26a00';
-      return'<tr><td>'+esc(x.name)+'<br><small>'+esc(x.uid||x.lot||'')+'</small></td><td>'+esc(x.exp.split('-').reverse().join('/'))+'</td><td style="color:'+c+';font-weight:700">'+(x.days<0?'หมดแล้ว':x.days+' วัน')+'</td><td>'+x.qty+'</td></tr>'}).join('')+'</table>':'ไม่มีรายการใกล้หมดอายุภายใน '+S.near+' วัน 👍'}).catch(function(e){$('expList').textContent=e.message||e})}
+  if(t==='stock')loadStock();
+  if(t==='exp')loadExp();
   if(t==='log'){$('logList').textContent='กำลังโหลด…';run('getRecent',S.pin).then(function(L){
     $('logList').innerHTML=L.length?'<table><tr><th>เวลา</th><th>รายการ</th><th>HN</th><th>โดย</th></tr>'+L.map(function(r){return'<tr><td>'+esc(r[0])+'<br><small>'+esc(r[1])+'</small></td><td>'+esc(r[2])+(r[4]>1?' ×'+r[4]:'')+'<br><small>'+esc(r[7])+'</small></td><td>'+esc(r[5])+'</td><td>'+esc(r[6])+'</td></tr>'}).join('')+'</table>':'ยังไม่มีบันทึก'}).catch(function(e){$('logList').textContent=e.message||e})}
 }
