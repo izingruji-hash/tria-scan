@@ -56,6 +56,25 @@
   .chips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
   .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.sum div{background:#fff;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink)}
   .hide{display:none}
+  .lg-sel{display:flex;gap:8px;margin:8px 0}.lg-sel select{flex:1}
+  .lg-chips{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 8px}
+  .lg-chips button{flex:0 0 auto;padding:8px 12px;border-radius:18px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:14px;color:#245a40;white-space:nowrap}
+  .lg-chips button b{font-size:15px;margin-left:4px}
+  .lg-chips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+  .lg-day{color:var(--ink);word-break:normal;line-height:1.4;background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin:12px 0;overflow:hidden}
+  .lg-dh{background:var(--beige);padding:10px 12px;border-bottom:1px solid #d5e9de}
+  .lg-dh b{display:block;font-size:17px;color:var(--brown)}
+  .lg-dh .lg-tot{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .lg-dh .lg-tot span{font-size:12px;padding:2px 8px;border-radius:10px;background:#fff;color:#245a40;border:1px solid #cfe6d9}
+  .lg-it{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #eef4f0}
+  .lg-it:last-child{border-bottom:0}
+  .lg-tm{min-width:52px;font-size:17px;font-weight:800;color:var(--ink);line-height:1.2}
+  .lg-bd{flex:1;min-width:0}
+  .lg-bd .nm{font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .lg-bd .sub{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.5}
+  .lg-a{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;margin-right:6px}
+  .a-in{background:#2f9e6b}.a-use{background:#1565c0}.a-cnt{background:#7b6f00}.a-cssd{background:#c2410c}.a-oth{background:#9e9e9e}
+  .lg-q{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
   .list button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit}
 </style>
 </head>
@@ -115,7 +134,9 @@
 
 <!-- ===== แท็บล่าสุด ===== -->
 <section id="tab-log" class="hide">
-  <h3>บันทึกล่าสุด</h3>
+  <h3 style="margin:4px 0">บันทึกล่าสุด</h3>
+  <div class="lg-sel"><select id="lgDay" onchange="drawLog()"></select><button class="btn sm" onclick="loadLog()">🔄</button></div>
+  <div class="lg-chips" id="lgAct"></div>
   <div id="logList" class="meta">กำลังโหลด…</div>
 </section>
 </main>
@@ -156,11 +177,12 @@ function init(){
     return run('getInit',S.pin)
   }).then(function(d){
     S.items=d.items;S.types=d.types;S.near=d.nearDays;
-    $('acts').innerHTML=d.actions.map(function(a){return '<button data-a="'+a+'" onclick="setAction(this.dataset.a)">'+icon(a)+' '+a+'</button>'}).join('');
+    $('acts').innerHTML=d.actions.map(function(a){return '<button data-a="'+a+'" onclick="setAction(this.dataset.a)">'+icon(a)+' '+lab(a)+'</button>'}).join('');
     setAction(store('action')||'ใช้กับคนไข้');
   }).catch(function(e){store('pin','');alert('เข้าระบบไม่ได้: '+(e.message||e))});
 }
-function icon(a){return{'รับเข้า':'📥','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'↩️'}[a]||''}
+function icon(a){return{'รับเข้า':'📥','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'🧺'}[a]||''}
+function lab(a){return a==='ส่งคืน'?'ส่ง CSSD':a}   // ในชีตยังบันทึกเป็น "ส่งคืน" (ระบบคำนวณสต๊อกใช้คำนี้) แต่แสดงบนหน้าจอเป็น "ส่ง CSSD"
 function setAction(a){S.action=a;store('action',a);[].forEach.call(document.querySelectorAll('#acts button'),function(b){b.classList.toggle('on',b.dataset.a===a)});
   a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=false;$('result').innerHTML=''}
 
@@ -201,7 +223,7 @@ function render(r){
   if(p.uid&&r.lastAction==='ใช้กับคนไข้')h+='<div class="alert">⚠️ ซองนี้ถูกบันทึกใช้แล้วเมื่อ '+esc(r.lastTime)+(r.lastHN?' (HN '+esc(r.lastHN)+')':'')+'</div>';
   h+='<div class="card '+cls+'"><h3>'+(it?esc(it.name):'รายการใหม่ (ยังไม่มีในระบบ)')+'</h3>';
   h+='<div class="meta">รหัส: '+esc(p.key)+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+(r.stock&&it?'<br><b style="color:#0f7a4f">คงเหลือตอนนี้ '+r.stock.bal+' '+esc(it.unit||'')+'</b> · รับ '+r.stock.in+' · ใช้ '+r.stock.used:'')+'</div>';
-  h+='<div style="margin:6px 0"><span class="badge '+b+'">'+esc(r.status)+'</span> '+(r.lastAction?'<span class="meta">ล่าสุด: '+esc(r.lastAction)+' '+esc(r.lastTime)+'</span>':'')+'</div>';
+  h+='<div style="margin:6px 0"><span class="badge '+b+'">'+esc(r.status)+'</span> '+(r.lastAction?'<span class="meta">ล่าสุด: '+esc(lab(r.lastAction))+' '+esc(r.lastTime)+'</span>':'')+'</div>';
   if(!it){
     h+='<div class="note">สแกนครั้งแรก กรุณาตั้งชื่อ ระบบจะจำไว้ใช้ครั้งต่อไป</div>';
     h+='<label>ชื่อรายการ</label><input id="nName" placeholder="เช่น Vicryl 4-0 SH-2 plus 75 cm">';
@@ -215,18 +237,25 @@ function render(r){
   }
   h+='<div class="row"><div style="flex:1.3"><label>จำนวน'+(it&&it.unit?' ('+esc(it.unit)+')':'')+'</label><div class="row" style="margin:0;gap:4px">'+
      '<button type="button" class="btn gray sm" style="min-width:44px" onclick="stepQty(-1)">−</button>'+
-     '<input id="qty" type="number" inputmode="numeric" value="1" min="1" style="text-align:center;font-size:18px;font-weight:700">'+
+     '<input id="qty" type="number" inputmode="numeric" value="'+(S.action==='ตรวจนับ'?'':'1')+'" min="'+(S.action==='ตรวจนับ'?'0':'1')+'" placeholder="'+(S.action==='ตรวจนับ'?'นับได้':'')+'" oninput="showDiff()" style="text-align:center;font-size:18px;font-weight:700">'+
      '<button type="button" class="btn sm" style="min-width:44px" onclick="stepQty(1)">+</button></div></div>';
   h+='<div style="flex:1"><label>หมายเหตุ</label><input id="note" placeholder="(ถ้ามี)"></div></div>';
+  if(S.action==='ตรวจนับ'&&r.stock&&it)h+='<div id="diff" style="margin:8px 0;padding:10px;border-radius:10px;text-align:center;font-size:17px;font-weight:800;background:#f1f5f3;color:#6b6b6b">ระบบมี '+r.stock.bal+' '+esc(it.unit||'')+' · ใส่จำนวนที่นับได้</div>';
   if(S.action==='ใช้กับคนไข้'&&!$('hn').value)h+='<div class="note">ยังไม่ได้ใส่ HN คนไข้ (ด้านบน)</div>';
-  var label=r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้'?'บันทึกเป็น "ส่งคืน" แทน':'บันทึก: '+S.action;
+  var label=r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้'?'บันทึกเป็น "ส่ง CSSD" แทน':'บันทึก: '+lab(S.action);
   h+='<div class="row"><button class="btn'+(r.status==='หมดอายุ'?' red':'')+'" style="flex:2" onclick="doSave()">'+label+'</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\'">ยกเลิก</button></div></div>';
   $('result').innerHTML=h;
   if(r.status==='หมดอายุ')beep(false);
-  var complete=it&&r.exp&&r.status!=='หมดอายุ'&&!(p.uid&&r.lastAction==='ใช้กับคนไข้')&&(S.action!=='ใช้กับคนไข้'||$('hn').value);
+  var complete=S.action!=='ตรวจนับ'&&it&&r.exp&&r.status!=='หมดอายุ'&&!(p.uid&&r.lastAction==='ใช้กับคนไข้')&&(S.action!=='ใช้กับคนไข้'||$('hn').value);
   if($('auto').checked&&complete)doSave();
 }
-function stepQty(d){var q=$('qty');q.value=Math.max(1,(parseInt(q.value,10)||1)+d)}
+function stepQty(d){var q=$('qty'),min=S.action==='ตรวจนับ'?0:1,cur=parseInt(q.value,10);if(isNaN(cur))cur=S.action==='ตรวจนับ'&&S.cur&&S.cur.stock?S.cur.stock.bal-d:min;q.value=Math.max(min,cur+d);showDiff()}
+// ตรวจนับ: เทียบจำนวนที่นับได้กับยอดในระบบ → ตรง / ขาด / เกิน
+function diffOf(){var r=S.cur;if(S.action!=='ตรวจนับ'||!r||!r.stock||!r.item)return null;var v=$('qty').value;if(v==='')return null;var n=parseInt(v,10);if(isNaN(n))return null;return{sys:r.stock.bal,cnt:n,d:n-r.stock.bal,u:r.item.unit||''}}
+function showDiff(){var el=$('diff');if(!el)return;var x=diffOf();
+  if(!x){el.style.background='#f1f5f3';el.style.color='#6b6b6b';el.textContent='ระบบมี '+(S.cur.stock.bal)+' '+(S.cur.item.unit||'')+' · ใส่จำนวนที่นับได้';return}
+  var ok=x.d===0;el.style.background=ok?'#e7f5ee':x.d<0?'#fdecea':'#fff4e0';el.style.color=ok?'#0b5d3b':x.d<0?'#c62828':'#b26a00';
+  el.innerHTML=(ok?'✓ ตรงกับระบบ':x.d<0?'ขาด '+(-x.d)+' '+esc(x.u):'เกิน '+x.d+' '+esc(x.u))+'<div style="font-size:13px;font-weight:600;margin-top:2px">ระบบ '+x.sys+' · นับได้ '+x.cnt+'</div>'}
 function doSave(){
   var r=S.cur,p=r.p;if(!r)return;
   var action=(r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้')?'ส่งคืน':S.action;
@@ -234,12 +263,14 @@ function doSave(){
     hn:action==='ใช้กับคนไข้'?$('hn').value.trim():'',staff:store('staff')||'',note:$('note').value};
   if(!r.item){var n=$('nName').value.trim();if(!n){alert('กรุณาตั้งชื่อรายการ');return}
     rec.newItem={name:n,type:$('nType').value,unit:$('nUnit').value,shelf:$('nShelf')?$('nShelf').value:''}}
-  if(!(parseInt(rec.qty,10)>=1)){alert('จำนวนต้องเป็นตัวเลข 1 ขึ้นไป');return}
+  if(action==='ตรวจนับ'){if(rec.qty===''||!(parseInt(rec.qty,10)>=0)){alert('กรุณาใส่จำนวนที่นับได้ (0 ขึ้นไป)');return}
+    var df=diffOf();if(df)rec.note=(df.d===0?'ตรงกับระบบ':(df.d<0?'ขาด '+(-df.d):'เกิน '+df.d))+' (ระบบ '+df.sys+' นับได้ '+df.cnt+')'+(rec.note?' · '+rec.note:'')}
+  else if(!(parseInt(rec.qty,10)>=1)){alert('จำนวนต้องเป็นตัวเลข 1 ขึ้นไป');return}
   if(action==='ใช้กับคนไข้'&&!rec.hn&&!confirm('ยังไม่ได้ใส่ HN บันทึกต่อหรือไม่?'))return;
   if(action==='รับเข้า'&&!rec.exp&&!confirm('ยังไม่ได้ใส่วันหมดอายุ บันทึกต่อหรือไม่?'))return;
   $('result').innerHTML='<div class="card">กำลังบันทึก…</div>';
   run('save',rec,S.pin).then(function(x){
-    beep(true);toast('✅ '+action+': '+x.name+' · คงเหลือ '+x.stock,'#0f7a4f');
+    beep(true);toast(action==='ตรวจนับ'&&rec.note?'✅ ตรวจนับ: '+x.name+' · '+rec.note.split(' (')[0]:'✅ '+lab(action)+': '+x.name+' · คงเหลือ '+x.stock,'#0f7a4f');
     if(!r.item)S.items.push([p.key,rec.newItem.name,rec.newItem.type,rec.newItem.unit,rec.newItem.shelf]);
     $('result').innerHTML='';S.cur=null;
     if($('auto').checked)setTimeout(function(){startScan('item')},700);
@@ -271,16 +302,57 @@ function drawStock(){var q=($('sq').value||'').toLowerCase();
   var tin=0,tuse=0,tlow=0;STK.forEach(function(x){tin+=x.in;tuse+=x.used;if(x.low)tlow++});
   var h='<div class="sum"><div><b>'+tin+'</b>รับเข้ารวม</div><div><b>'+tuse+'</b>ใช้รวม</div><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ต่ำกว่าขั้นต่ำ</div></div>';
   h+=L.length?L.map(function(x,i){var lots=(x.lots||[]);return'<div class="stk'+(x.low?' low':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap'+(lots.length?';cursor:pointer':'')+'" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+'</b><small>'+esc(x.type)+(x.min?' · ขั้นต่ำ '+x.min:'')+'</small>'+(x.nearExp?'<small style="display:block;color:'+dayCol(x.nearDays)+';font-weight:700">EXP ใกล้สุด '+d2(x.nearExp)+' ('+dayTxt(x.nearDays)+')'+(lots.length>1?' · แตะดู '+lots.length+' Lot':'')+'</small>':(x.bal>0?'<small style="display:block">ไม่ระบุ EXP</small>':''))+'</div>'+
-    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>คืน '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+(lots.length?'<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><b>'+l.qty+'</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')
+    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>ส่ง CSSD '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+(lots.length?'<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><b>'+l.qty+'</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')
    :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการต่ำกว่าขั้นต่ำ 👍':'ไม่พบรายการ')+'</div>';
   $('stockList').innerHTML=h}
+// ---------- แท็บล่าสุด: แยกตามวัน + เลือกประเภท ----------
+var LOG=[],LA='all',DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var ACTS=[['รับเข้า','a-in'],['ใช้กับคนไข้','a-use'],['ตรวจนับ','a-cnt'],['ส่งคืน','a-cssd']];
+function aCls(a){var x=ACTS.filter(function(k){return k[0]===a})[0];return x?x[1]:'a-oth'}
+function pad(n){return(n<10?'0':'')+n}
+// แยก "วันที่ เวลา" ที่มาจากชีต (รองรับ 4/12/2026 14:30 · 04/12 14:30 · 2026-12-04 14:30)
+function splitDT(v){var t=String(v||'').trim(),m,y,mo,d,tm='';
+  if(m=t.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ T,]*(\d{1,2}[:.]\d{2})?/)){y=+m[1];mo=+m[2];d=+m[3];tm=m[4]||''}
+  else if(m=t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?[ ,]*(\d{1,2}[:.]\d{2})?/)){d=+m[1];mo=+m[2];y=m[3]?+m[3]:0;tm=m[4]||'';
+    var now=new Date();if(!y){y=now.getFullYear();if(mo>now.getMonth()+1)y--}else if(y<100)y+=2000;if(y>2400)y-=543}
+  else return{key:'?',tm:t};
+  tm=tm.replace('.',':');if(tm)tm=pad(+tm.split(':')[0])+':'+tm.split(':')[1];
+  return{key:y+'-'+pad(mo)+'-'+pad(d),y:y,m:mo,d:d,tm:tm}}
+function dayLabel(k){if(k==='?')return'ไม่ระบุวันที่';var p=k.split('-'),dt=new Date(+p[0],p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);
+  var diff=Math.round((t-dt)/864e5),pre=diff===0?'วันนี้ · ':diff===1?'เมื่อวาน · ':'';
+  return pre+'วัน'+DOW[dt.getDay()]+'ที่ '+(+p[2])+' '+MON[p[1]-1]+' '+(+p[0]+543)}
+function loadLog(){$('logList').textContent='กำลังโหลด…';run('getRecent',S.pin).then(function(L){
+  LOG=L.map(function(r){var x=splitDT(r[0]);return{key:x.key,tm:x.tm,act:String(r[1]||''),name:r[2],qty:r[4]===''||r[4]==null?1:+r[4],hn:r[5],by:r[6],st:r[7],nt:r[8]||''}});
+  var days=[];LOG.forEach(function(r){if(days.indexOf(r.key)<0)days.push(r.key)});days.sort().reverse();
+  var cur=$('lgDay').value;
+  $('lgDay').innerHTML='<option value="all">ทุกวัน ('+days.length+' วัน)</option>'+days.map(function(k){return'<option value="'+k+'">'+dayLabel(k)+'</option>'}).join('');
+  if(cur&&days.indexOf(cur)>=0)$('lgDay').value=cur;
+  drawLog()}).catch(function(e){$('logList').textContent=e.message||e})}
+function setLA(a){LA=a;drawLog()}
+function cntQ(r){return r.act==='ตรวจนับ'?1:r.qty}   // ตรวจนับ: นับเป็นจำนวนครั้ง ไม่ใช่จำนวนชิ้น
+function sumBy(L){var o={};L.forEach(function(r){o[r.act]=(o[r.act]||0)+cntQ(r)});return o}
+function drawLog(){
+  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.reduce(function(s,r){return s+cntQ(r)},0);
+  // ปุ่มเลือกประเภท พร้อมจำนวนรวม (ตามวันที่เลือก)
+  $('lgAct').innerHTML='<button class="'+(LA==='all'?'on':'')+'" onclick="setLA(\'all\')">ทั้งหมด<b>'+all+'</b></button>'+
+    ACTS.map(function(k){return'<button class="'+(LA===k[0]?'on':'')+'" onclick="setLA(\''+k[0]+'\')">'+icon(k[0])+' '+lab(k[0])+'<b>'+(tot[k[0]]||0)+'</b></button>'}).join('');
+  var L=inDay.filter(function(r){return LA==='all'||r.act===LA});
+  if(!L.length){$('logList').innerHTML='<div class="meta" style="padding:10px">'+(LOG.length?'ไม่มีรายการ'+(LA!=='all'?' "'+lab(LA)+'"':'')+(dk!=='all'?' ใน'+dayLabel(dk):''):'ยังไม่มีบันทึก')+'</div>';return}
+  var g={},order=[];L.forEach(function(r){if(!g[r.key]){g[r.key]=[];order.push(r.key)}g[r.key].push(r)});order.sort().reverse();
+  $('logList').innerHTML=order.map(function(k){var rows=g[k],sm=sumBy(rows);
+    return'<div class="lg-day"><div class="lg-dh"><b>'+esc(dayLabel(k))+'</b><div class="lg-tot">'+
+      ACTS.filter(function(a){return sm[a[0]]}).map(function(a){return'<span>'+icon(a[0])+' '+lab(a[0])+' '+sm[a[0]]+(a[0]==='ตรวจนับ'?' ครั้ง':'')+'</span>'}).join('')+
+      '<span>รวม '+rows.length+' ครั้ง</span></div></div>'+
+      rows.map(function(r){return'<div class="lg-it"><div class="lg-tm">'+esc(r.tm||'-')+'</div><div class="lg-bd"><div class="nm">'+esc(r.name||'-')+'</div>'+
+        '<div class="sub"><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span>'+(r.by?'<span style="white-space:nowrap">โดย '+esc(r.by)+'</span>':'')+(r.hn?'<br>HN '+esc(r.hn):'')+(r.nt?'<br><span style="color:'+(/^ขาด/.test(r.nt)?'#c62828':/^เกิน/.test(r.nt)?'#b26a00':/^ตรงกับระบบ/.test(r.nt)?'#0b5d3b':'#6b6b6b')+';font-weight:'+(/^(ขาด|เกิน|ตรง)/.test(r.nt)?'700':'400')+'">'+esc(r.nt)+'</span>':'')+(r.st&&r.st!=='ไม่ทราบวันหมดอายุ'&&r.st!=='ปกติ'?'<br>'+esc(r.st):'')+'</div></div>'+
+        '<div class="lg-q">'+(r.act==='ตรวจนับ'?'<small style="font-size:11px;font-weight:600;color:#6b6b6b">นับได้</small> '+r.qty:'×'+r.qty)+'</div></div>'}).join('')+'</div>'}).join('')}
+
 // ---------- แท็บ ----------
 function tab(t){['scan','stock','exp','log'].forEach(function(x){$('tab-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)});
   if(t!=='scan')stopScan();
   if(t==='stock')loadStock();
   if(t==='exp')loadExp();
-  if(t==='log'){$('logList').textContent='กำลังโหลด…';run('getRecent',S.pin).then(function(L){
-    $('logList').innerHTML=L.length?'<table><tr><th>เวลา</th><th>รายการ</th><th>HN</th><th>โดย</th></tr>'+L.map(function(r){return'<tr><td>'+esc(r[0])+'<br><small>'+esc(r[1])+'</small></td><td>'+esc(r[2])+(r[4]>1?' ×'+r[4]:'')+'<br><small>'+esc(r[7])+'</small></td><td>'+esc(r[5])+'</td><td>'+esc(r[6])+'</td></tr>'}).join('')+'</table>':'ยังไม่มีบันทึก'}).catch(function(e){$('logList').textContent=e.message||e})}
+  if(t==='log')loadLog();
 }
 init();
 </script>
