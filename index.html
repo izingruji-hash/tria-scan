@@ -76,6 +76,45 @@
   .a-in{background:#2f9e6b}.a-use{background:#1565c0}.a-cnt{background:#7b6f00}.a-cssd{background:#c2410c}.a-oth{background:#9e9e9e}
   .lg-q{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
   .list button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit}
+  .stk.over{border-left:6px solid #e08600;background:#fff8ee}.stk.over .bal{color:#c25e00}
+  .stk.low{background:#fff4f4}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:4px;vertical-align:1px}
+  .tag.r{background:#c62828;color:#fff}.tag.o{background:#e08600;color:#fff}
+  /* ช่องวันหมดอายุ: พิมพ์ได้ + ปฏิทิน ค.ศ. */
+  .expf{display:flex;gap:6px}.expf input{flex:1;font-size:18px;font-weight:700;letter-spacing:.5px}
+  .expf button{min-width:52px;border-radius:8px;border:1px solid #b9d9c7;background:#fff;font-size:20px}
+  .exph{font-size:13px;margin-top:3px;min-height:18px}
+  .lotp{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+  .lotp button{padding:7px 10px;border-radius:10px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:13px;text-align:left;line-height:1.3}
+  .lotp button.on{border:2px solid var(--brown);background:var(--beige)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal.hide{display:none}
+  .modal .box{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 14px 22px;max-height:92vh;overflow:auto}
+  .modal h3{margin:0 0 4px}
+  .cal{user-select:none}.cal .hd{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .cal .hd button{border:1px solid #b9d9c7;background:#fff;border-radius:8px;padding:8px 12px;font-size:16px}
+  .cal .hd select{flex:1;padding:8px}
+  .cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .cal .g span{font-size:12px;color:var(--mute);padding:4px 0}
+  .cal .g button{padding:10px 0;border:0;border-radius:8px;background:#f3f8f5;font:inherit;font-size:15px}
+  .cal .g button.t{outline:2px solid #9fd1b7}.cal .g button.s{background:var(--brown);color:#fff;font-weight:700}
+  .cal .q{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cal .q button{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:13px}
+  .lg-it.x{opacity:.5}.lg-it.x .nm{text-decoration:line-through}
+  .lg-it.ed{cursor:pointer}.lg-it .pen{color:#9bb5a7;font-size:13px}
+  .camtools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .camtools button{padding:8px 12px;border-radius:16px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:14px;color:#245a40}
+  .camtools button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+  #wedge{font-size:15px}
+  /* ระดับเตือนวันหมดอายุ */
+  .lv{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px;color:#fff;white-space:nowrap}
+  .lv0{background:#6d0000}.lv1{background:#c62828}.lv7{background:#ef5b25}.lv30{background:#e08600}.lv60{background:#c9a400}.lvx{background:#5b7fb8}
+  .stk.w0{border-left:6px solid #6d0000;background:#fdeceb}.stk.w1{border-left:6px solid #c62828;background:#fff1f1}.stk.w7{border-left:6px solid #ef5b25;background:#fff4ee}
+  .stk.w30{border-left:6px solid #e08600;background:#fff8ec}.stk.w60{border-left:6px solid #c9a400;background:#fffbe6}.stk.wx{border-left:6px solid #5b7fb8;background:#f2f6fc}
+  .nb{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c62828;color:#fff;font-size:11px;font-weight:800;margin-left:3px}
+  .pop h3{display:flex;align-items:center;gap:8px}.pop .grp{margin:10px 0 4px;font-weight:800;font-size:14px}
+  .pop .it{display:flex;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:14px}
+  .wchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.wchips button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:15px;font-weight:700}
+  .wchips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
 </style>
 </head>
 <body>
@@ -95,14 +134,17 @@
     </div>
   </div>
 
+  <div class="row" style="margin-top:0"><input id="wedge" placeholder="⌨️ เครื่องยิงบาร์โค้ด / พิมพ์รหัส แล้วกด Enter" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+    onkeydown="if(event.key==='Enter'){event.preventDefault();var t=this.value.trim();this.value='';if(t){S.target='item';onCode(t)}}"></div>
   <div class="big">
     <button onclick="startScan('item')">📷<br>สแกน</button>
     <button class="alt" onclick="$('file').click()">📸<br>ถ่ายรูป</button>
     <button class="alt2" onclick="openManual()">⌨️<br>เลือกรายการ</button>
   </div>
   <input type="file" id="file" accept="image/*" capture="environment" class="hide" onchange="scanFile(this)">
+  <div class="camtools" id="camMode"></div>
   <div id="reader"></div>
-  <div id="stopBox" class="hide"><button class="btn gray" style="width:100%" onclick="stopScan()">ปิดกล้อง</button></div>
+  <div id="stopBox" class="hide"><div class="camtools" id="camTools"></div><button class="btn gray" style="width:100%" onclick="stopScan()">ปิดกล้อง</button></div>
   <div id="fileReader" class="hide"></div>
 
   <div id="manual" class="hide card">
@@ -120,15 +162,17 @@
 <!-- ===== แท็บสต๊อก ===== -->
 <section id="tab-stock" class="hide">
   <h3 style="margin:4px 0">สต๊อกคงเหลือ</h3>
-  <input id="sq" placeholder="ค้นหาชื่อรายการ" oninput="drawStock()">
-  <div class="chips"><button id="f-act" class="on" onclick="stockFilter('act')">มีการเคลื่อนไหว</button><button id="f-low" onclick="stockFilter('low')">ต่ำกว่าขั้นต่ำ</button><button id="f-all" onclick="stockFilter('all')">ทั้งหมด</button></div>
+  <div class="row" style="margin:4px 0"><input id="sq" placeholder="ค้นหาชื่อรายการ" oninput="drawStock()" style="flex:2"><select id="stype" onchange="drawStock()" style="flex:1"><option value="">ทุกประเภท</option></select></div>
+  <div class="chips"><button id="f-act" class="on" onclick="stockFilter('act')">มีการเคลื่อนไหว</button><button id="f-low" onclick="stockFilter('low')">🔴 ถึงขั้นต่ำ</button><button id="f-over" onclick="stockFilter('over')">🟠 เกินสูงสุด</button><button id="f-all" onclick="stockFilter('all')">ทั้งหมด</button></div>
+  <div class="meta" style="font-size:12px;margin:-2px 0 4px">เรียงตามชื่อ A–Z · ตั้ง Min / Max ได้ที่ชีต "รายการ" คอลัมน์ F–G · แตะรายการเพื่อดู Lot และแก้ EXP</div>
   <div id="stockList" class="meta">กำลังโหลด…</div>
 </section>
 
 <!-- ===== แท็บวันหมดอายุ ===== -->
 <section id="tab-exp" class="hide">
   <h3 style="margin:4px 0">วันหมดอายุของที่ยังอยู่ในสต๊อก</h3>
-  <div class="chips"><button id="e-30" class="on" onclick="expRange(30)">ภายใน 30 วัน</button><button id="e-90" onclick="expRange(90)">90 วัน</button><button id="e-180" onclick="expRange(180)">180 วัน</button><button id="e-0" onclick="expRange(0)">ทั้งหมด</button></div>
+  <div class="chips"><button id="e--1" class="on" onclick="expRange(-1)">🔔 ถึงกำหนดเตือน</button><button id="e-1" onclick="expRange(1)">1 วัน</button><button id="e-7" onclick="expRange(7)">7 วัน</button><button id="e-30" onclick="expRange(30)">30 วัน</button><button id="e-60" onclick="expRange(60)">60 วัน</button><button id="e-0" onclick="expRange(0)">ทั้งหมด</button></div>
+  <div class="meta" style="font-size:12px;margin:-2px 0 4px">"ถึงกำหนดเตือน" = ตามวันที่ตั้งไว้ของแต่ละรายการ (เช่น ไหมเย็บแผล 60 วัน) · ไม่ได้ตั้ง = 30 วัน · ตั้งได้ที่แท็บสต๊อก → แตะรายการ → 🔔</div>
   <div id="expList" class="meta">กำลังโหลด…</div>
 </section>
 
@@ -144,10 +188,12 @@
 <nav>
   <button id="n-scan" class="on" onclick="tab('scan')">สแกน</button>
   <button id="n-stock" onclick="tab('stock')">สต๊อก</button>
-  <button id="n-exp" onclick="tab('exp')">วันหมดอายุ</button>
+  <button id="n-exp" onclick="tab('exp')">วันหมดอายุ<span id="nbExp"></span></button>
   <button id="n-log" onclick="tab('log')">ล่าสุด</button>
 </nav>
 <div id="toast"></div>
+<div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
+<div id="calm" class="modal hide" style="z-index:30" onclick="if(event.target===this)calClose()"><div class="box cal" id="cbox"></div></div>
 
 <script>
 // ===== ตั้งค่า: วางลิงก์ Web app (ลงท้ายด้วย /exec) ระหว่างเครื่องหมาย ' ' =====
@@ -177,8 +223,11 @@ function init(){
     return run('getInit',S.pin)
   }).then(function(d){
     S.items=d.items;S.types=d.types;S.near=d.nearDays;
+    $('stype').innerHTML='<option value="">ทุกประเภท</option>'+d.types.map(function(t){return'<option>'+esc(t)+'</option>'}).join('');
+    drawCamMode();
     $('acts').innerHTML=d.actions.map(function(a){return '<button data-a="'+a+'" onclick="setAction(this.dataset.a)">'+icon(a)+' '+lab(a)+'</button>'}).join('');
     setAction(store('action')||'ใช้กับคนไข้');
+    loadAlerts(true);
   }).catch(function(e){store('pin','');alert('เข้าระบบไม่ได้: '+(e.message||e))});
 }
 function icon(a){return{'รับเข้า':'📥','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'🧺'}[a]||''}
@@ -187,18 +236,48 @@ function setAction(a){S.action=a;store('action',a);[].forEach.call(document.quer
   a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=false;$('result').innerHTML=''}
 
 // ---------- กล้อง ----------
-var FORMATS=function(){var F=Html5QrcodeSupportedFormats;return[F.QR_CODE,F.DATA_MATRIX,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF]};
+// ทำให้สแกนเร็วขึ้น: (1) เลือกชนิดรหัสให้ตรง (บาร์โค้ดเส้น / QR) ระบบไม่ต้องลองทุกแบบ (2) กล้องความละเอียดสูง + โฟกัสต่อเนื่อง
+// (3) ไม่ปิดกล้องระหว่างสแกน (พักไว้ แล้วกดสแกนต่อได้ทันที) (4) ไฟฉาย / ซูม ถ้ามือถือรองรับ
+var CAM_MODES=[['all','ทุกแบบ'],['1d','||| บาร์โค้ดเส้น'],['2d','▦ QR / DataMatrix']];
+function camMode(){return store('cammode')||'all'}
+function drawCamMode(){$('camMode').innerHTML=CAM_MODES.map(function(m){return'<button class="'+(camMode()===m[0]?'on':'')+'" onclick="setCamMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join('')}
+function setCamMode(m){store('cammode',m);drawCamMode();if(S.qr){var t=S.target;hardStop();startScan(t)}}
+var FORMATS=function(mode){var F=Html5QrcodeSupportedFormats,D1=[F.EAN_13,F.CODE_128,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_39,F.ITF],D2=[F.QR_CODE,F.DATA_MATRIX];
+  return mode==='1d'?D1:mode==='2d'?D2:D2.concat(D1)};
+function qrBox(w,h){var m=camMode();if(m==='1d')return{width:Math.floor(w*.92),height:Math.max(80,Math.floor(Math.min(w,h)*.38))};
+  var x=Math.min(w,h);return m==='2d'?{width:Math.floor(x*.72),height:Math.floor(x*.72)}:{width:Math.floor(x*.86),height:Math.floor(x*.6)}}
 function startScan(target){
   S.target=target;$('result').innerHTML='';hide('manual');
-  if(S.running)return;
-  $('reader').style.display='block';show('stopBox');
-  S.qr=new Html5Qrcode('reader',{formatsToSupport:FORMATS(),useBarCodeDetectorIfSupported:true,verbose:false});
-  S.qr.start({facingMode:'environment'},{fps:12,qrbox:function(w,h){var m=Math.min(w,h);return{width:Math.floor(m*.8),height:Math.floor(m*.55)}}},
-    function(text){stopScan();beep(true);onCode(text)},function(){})
-   .then(function(){S.running=true})
-   .catch(function(e){stopScan();toast('เปิดกล้องสดไม่ได้ ใช้ปุ่ม 📸 ถ่ายรูป แทน','#b26a00')});
+  if(S.qr&&S.paused){try{S.qr.resume();S.paused=false;clearTimeout(S.idle);$('reader').style.display='block';return}catch(e){hardStop()}}
+  if(S.running||S.starting)return;
+  $('reader').style.display='block';show('stopBox');$('camTools').innerHTML='';S.starting=true;
+  S.qr=new Html5Qrcode('reader',{formatsToSupport:FORMATS(camMode()),useBarCodeDetectorIfSupported:true,experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});
+  var cfg={fps:15,qrbox:qrBox,disableFlip:true,
+    videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]}};
+  S.qr.start({facingMode:'environment'},cfg,onCamCode,function(){})
+   .then(function(){S.running=true;S.starting=false;S.paused=false;camTools()})
+   .catch(function(e){S.starting=false;
+     // บางเครื่องไม่รับค่ากล้องละเอียดสูง → ลองแบบพื้นฐาน
+     delete cfg.videoConstraints;
+     S.qr.start({facingMode:'environment'},cfg,onCamCode,function(){}).then(function(){S.running=true;S.paused=false;camTools()})
+       .catch(function(){hardStop();toast('เปิดกล้องสดไม่ได้ ใช้ปุ่ม 📸 ถ่ายรูป แทน','#b26a00')})});
 }
-function stopScan(){$('reader').style.display='none';hide('stopBox');if(S.qr&&S.running){S.qr.stop().then(function(){S.qr.clear()}).catch(function(){})}S.running=false}
+function onCamCode(text){
+  if(S.paused)return;
+  try{S.qr.pause(true);S.paused=true}catch(e){}
+  $('reader').style.display='none';beep(true);onCode(text);
+  clearTimeout(S.idle);S.idle=setTimeout(hardStop,120000);     // พักกล้องไว้ 2 นาที ไม่ได้ใช้ต่อจึงปิด
+}
+function camTools(){var h='';S.cap=null;
+  try{S.cap=S.qr.getRunningTrackCameraCapabilities()}catch(e){}
+  try{if(S.cap&&S.cap.torchFeature().isSupported())h+='<button id="tTorch" onclick="toggleTorch()">🔦 ไฟฉาย</button>'}catch(e){}
+  try{var z=S.cap&&S.cap.zoomFeature();if(z&&z.isSupported()){S.zmin=z.min();S.zmax=z.max();[1,2,3].filter(function(x){return x>=S.zmin&&x<=S.zmax}).forEach(function(x){h+='<button class="zb'+(x===1?' on':'')+'" onclick="setZoom('+x+',this)">'+x+'x</button>'})}}catch(e){}
+  $('camTools').innerHTML=h}
+function toggleTorch(){try{var t=S.cap.torchFeature(),on=!t.value();t.apply(on);$('tTorch').classList.toggle('on',on)}catch(e){}}
+function setZoom(x,b){try{S.cap.zoomFeature().apply(x);[].forEach.call(document.querySelectorAll('.zb'),function(e){e.classList.toggle('on',e===b)})}catch(e){}}
+function hardStop(){clearTimeout(S.idle);$('reader').style.display='none';hide('stopBox');var q=S.qr;S.qr=null;S.paused=false;S.starting=false;
+  if(q&&S.running){q.stop().then(function(){q.clear()}).catch(function(){})}S.running=false}
+function stopScan(){hardStop()}
 function scanFile(inp){
   var f=inp.files[0];if(!f)return;S.target=S.target||'item';
   var q=new Html5Qrcode('fileReader',{formatsToSupport:FORMATS(),verbose:false});
@@ -211,6 +290,46 @@ function onCode(text){
   run('lookup',text,S.pin).then(render).catch(function(e){$('result').innerHTML='<div class="alert">'+esc(e.message||e)+'</div>'});
 }
 
+// ---------- ช่องวันหมดอายุ: พิมพ์ได้ (วว/ดด/ปปปป) + ปฏิทิน ค.ศ. ----------
+var TMON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function p2(n){return(n<10?'0':'')+n}
+function isoOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function dmyOf(iso){if(!iso)return'';var p=String(iso).split('-');return p2(+p[2])+'/'+p2(+p[1])+'/'+p[0]}
+function todayD(){var t=new Date();t.setHours(0,0,0,0);return t}
+// รับได้: 5/12/2026 · 05-12-26 · 05122026 · 5.12.2569 (พ.ศ. แปลงเป็น ค.ศ. ให้)
+function parseDMY(t){t=String(t||'').trim();if(!t)return{iso:''};
+  var m=t.match(/^(\d{1,2})[\/.\- ]+(\d{1,2})[\/.\- ]+(\d{2}|\d{4})$/)||(/^\d{6}$|^\d{8}$/.test(t)?t.match(/^(\d{2})(\d{2})(\d{2,4})$/):null);
+  if(!m)return null;var d=+m[1],mo=+m[2],y=+m[3],be=false;if(y<100)y+=2000;if(y>2400){y-=543;be=true}
+  var dt=new Date(y,mo-1,d);if(y<2000||y>2100||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return{iso:isoOf(dt),be:be}}
+function expHTML(id,iso){return'<div class="expf"><input id="'+id+'" inputmode="numeric" autocomplete="off" placeholder="วว/ดด/ปปปป (ค.ศ.)" maxlength="10" value="'+dmyOf(iso)+'" oninput="expMask(this)" onblur="var r=parseDMY(this.value);if(r&&r.iso)this.value=dmyOf(r.iso);expHint(this.id)">'+
+  '<button type="button" title="เลือกจากปฏิทิน" onclick="calOpen(\''+id+'\')">📅</button></div><div class="exph" id="'+id+'-h"></div>'}
+function expMask(el){var v=el.value,prev=el._pl||0;el._pl=v.length;
+  // พิมพ์ตัวเลขต่อกัน ใส่ / ให้เอง (ถ้าพิมพ์ / เอง เช่น 5/12/2026 ก็ได้)
+  if(v.length>prev&&/^\d{0,2}(\/\d{0,2}(\/\d{0,4})?)?$|^\d{3,8}$/.test(v)&&!/(^|\/)\d\//.test(v)){var d=v.replace(/\D/g,'').slice(0,8),o=d.slice(0,2);
+    if(d.length>=2)o+='/';o+=d.slice(2,4);if(d.length>=4)o+='/';o+=d.slice(4);el.value=o;el._pl=o.length}
+  expHint(el.id)}
+function expRead(id){var el=$(id);if(!el)return undefined;var r=parseDMY(el.value);return r?r.iso:null}
+function expHint(id){var el=$(id),h=$(id+'-h');if(!el||!h)return;var t=el.value.trim();if(!t){h.innerHTML='<span style="color:#6b6b6b">ยังไม่ระบุวันหมดอายุ</span>';return}
+  var r=parseDMY(t);if(!r){h.innerHTML=t.length>=8?'<span style="color:#c62828;font-weight:700">วันที่ไม่ถูกต้อง — พิมพ์ วว/ดด/ปปปป เช่น 15/12/2026</span>':'';return}
+  var p=r.iso.split('-'),days=Math.round((new Date(+p[0],p[1]-1,+p[2])-todayD())/864e5);
+  var col=days<0?'#c62828':days<=S.near?'#b26a00':'#0b5d3b';
+  h.innerHTML='<span style="color:'+col+';font-weight:700">= '+(+p[2])+' '+TMON[p[1]-1]+' '+p[0]+' (ค.ศ.) · '+(days<0?'หมดอายุแล้ว '+(-days)+' วัน':days===0?'หมดวันนี้':'อีก '+days+' วัน')+'</span>'+
+    (r.be?' <span style="color:#6b6b6b">(แปลงจาก พ.ศ. ให้แล้ว)</span>':'')+(days<0?'<br><span style="color:#c62828">ตรวจอีกครั้งว่าพิมพ์ปีถูก</span>':'')}
+// ปฏิทิน (ค.ศ.)
+var CAL={};
+function calOpen(id){var r=parseDMY(($(id)||{}).value),d=r&&r.iso?new Date(r.iso+'T00:00:00'):todayD();CAL={id:id,y:d.getFullYear(),m:d.getMonth(),sel:r&&r.iso||''};calDraw();show('calm')}
+function calClose(){hide('calm')}
+function calNav(n){CAL.m+=n;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}calDraw()}
+function calDraw(){var y=CAL.y,m=CAL.m,first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),ti=isoOf(todayD()),ys='';
+  for(var k=todayD().getFullYear()-3;k<=todayD().getFullYear()+10;k++)ys+='<option value="'+k+'"'+(k===y?' selected':'')+'>'+k+'</option>';
+  var g=['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){return'<span>'+x+'</span>'}).join('');for(var i=0;i<first;i++)g+='<i></i>';
+  for(var d=1;d<=n;d++){var iso=y+'-'+p2(m+1)+'-'+p2(d);g+='<button class="'+(iso===ti?'t ':'')+(iso===CAL.sel?'s':'')+'" onclick="calPick(\''+iso+'\')">'+d+'</button>'}
+  $('cbox').innerHTML='<h3>เลือกวันหมดอายุ <small style="font-weight:400;color:#6b6b6b">(ปี ค.ศ.)</small></h3><div class="hd"><button onclick="calNav(-1)">◀</button><select onchange="CAL.m=+this.value;calDraw()">'+
+    TMON.map(function(x,i){return'<option value="'+i+'"'+(i===m?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select onchange="CAL.y=+this.value;calDraw()">'+ys+'</select><button onclick="calNav(1)">▶</button></div>'+
+    '<div class="g">'+g+'</div><div class="q">'+[[15,'+15 วัน'],[30,'+30 วัน'],[180,'+6 เดือน'],[365,'+1 ปี']].map(function(q){return'<button onclick="calPick(isoOf(new Date(todayD().getTime()+'+q[0]+'*864e5)))">'+q[1]+'</button>'}).join('')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn gray" style="flex:1" onclick="calPick(\'\')">ล้าง</button><button class="btn gray" style="flex:1" onclick="calClose()">ปิด</button></div>'}
+function calPick(iso){var el=$(CAL.id);if(el){el.value=dmyOf(iso);expHint(CAL.id);if(el.onchange)el.onchange()}calClose()}
+
 // ---------- แสดงผล ----------
 function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function render(r){
@@ -220,6 +339,7 @@ function render(r){
   var expTxt=r.exp?(r.exp.split('-').reverse().join('/')+(r.daysLeft!=null?' (เหลือ '+r.daysLeft+' วัน)':'')):'-';
   var h='';
   if(r.status==='หมดอายุ')h+='<div class="alert">⛔ หมดอายุแล้ว ห้ามใช้ — ส่งคืน CSSD / แยกออก</div>';
+  if(it&&r.daysLeft!=null&&r.daysLeft>=0&&r.daysLeft<=(r.warn||S.near)&&(it.warnWhy||it.warn))h+='<div class="note" style="background:#eaf1fb;color:#24508f;font-weight:700">🔔 '+esc(it.warnWhy||'แจ้งเตือน')+' ก่อนหมดอายุ '+r.warn+' วัน — เหลือ '+r.daysLeft+' วัน</div>';
   if(p.uid&&r.lastAction==='ใช้กับคนไข้')h+='<div class="alert">⚠️ ซองนี้ถูกบันทึกใช้แล้วเมื่อ '+esc(r.lastTime)+(r.lastHN?' (HN '+esc(r.lastHN)+')':'')+'</div>';
   h+='<div class="card '+cls+'"><h3>'+(it?esc(it.name):'รายการใหม่ (ยังไม่มีในระบบ)')+'</h3>';
   h+='<div class="meta">รหัส: '+esc(p.key)+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+(r.stock&&it?'<br><b style="color:#0f7a4f">คงเหลือตอนนี้ '+r.stock.bal+' '+esc(it.unit||'')+'</b> · รับ '+r.stock.in+' · ใช้ '+r.stock.used:'')+'</div>';
@@ -227,14 +347,20 @@ function render(r){
   if(!it){
     h+='<div class="note">สแกนครั้งแรก กรุณาตั้งชื่อ ระบบจะจำไว้ใช้ครั้งต่อไป</div>';
     h+='<label>ชื่อรายการ</label><input id="nName" placeholder="เช่น Vicryl 4-0 SH-2 plus 75 cm">';
-    h+='<div class="row"><div style="flex:1"><label>ประเภท</label><select id="nType">'+S.types.map(function(t){return'<option'+((p.kind==='cssd'?t==='CSSD':t==='วัสดุสิ้นเปลือง')?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
+    h+='<div class="row"><div style="flex:1"><label>ประเภท</label><select id="nType">'+S.types.map(function(t){return'<option'+((p.kind==='cssd'?t==='CSSD':t==='เวชภัณฑ์')?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
     h+='<div style="flex:1"><label>หน่วย</label><input id="nUnit" placeholder="ซอง / ชิ้น / กล่อง"></div></div>';
     if(p.kind==='cssd')h+='<label>อายุปลอดเชื้อ (วัน) ตามสติกเกอร์</label><input id="nShelf" type="number" inputmode="numeric" placeholder="เช่น 30 หรือ 365">';
   }
-  if(!r.exp){
-    var guess=(it&&it.shelf&&S.action==='รับเข้า')?addDays(it.shelf):'';
-    h+='<label>วันหมดอายุ (EXP) ตามที่พิมพ์บนซอง '+(guess?'— ตั้งค่าเริ่มต้นจากอายุ '+it.shelf+' วัน ตรวจให้ตรงสติกเกอร์':'')+'</label><input id="exp" type="date" value="'+guess+'">';
+  var out=S.action==='ใช้กับคนไข้'||S.action==='ส่งคืน',lots=(r.lots||[]).filter(function(l){return l.qty>0});
+  S.pickLot=null;var pre=r.exp;
+  if(out&&lots.length&&!p.uid){   // ของที่มีหลาย Lot/EXP: เลือกว่าหยิบจากอันไหน (ค่าเริ่มต้น = หมดอายุก่อน)
+    var sel=0;lots.forEach(function(l,i){if(r.exp&&l.exp===r.exp&&(!p.lot||l.lot===p.lot))sel=i});
+    S.pickLot=lots[sel];pre=lots[sel].exp||pre;
+    h+='<label>หยิบจาก Lot / EXP ไหน (เรียงหมดอายุก่อน)</label><div class="lotp" id="lotp">'+lots.map(function(l,i){return'<button type="button" class="'+(i===sel?'on':'')+'" onclick="pickLot('+i+')">'+
+      (l.exp?'EXP <b>'+d2(l.exp)+'</b>':'ไม่ระบุ EXP')+' · เหลือ <b>'+l.qty+'</b>'+(l.uid||l.lot?'<br><small style="color:#888">'+esc(l.uid||('Lot '+l.lot))+'</small>':'')+'</button>'}).join('')+'</div>';
   }
+  var guess=(!pre&&it&&it.shelf&&S.action==='รับเข้า')?addDays(it.shelf):'';
+  h+='<label>วันหมดอายุ (EXP) '+(r.exp&&p.exp?'— อ่านจากบาร์โค้ด':guess?'— ตั้งต้นจากอายุ '+it.shelf+' วัน ตรวจให้ตรงสติกเกอร์':'ตามที่พิมพ์บนซอง')+' · แก้ได้</label>'+expHTML('exp',pre||guess);
   h+='<div class="row"><div style="flex:1.3"><label>จำนวน'+(it&&it.unit?' ('+esc(it.unit)+')':'')+'</label><div class="row" style="margin:0;gap:4px">'+
      '<button type="button" class="btn gray sm" style="min-width:44px" onclick="stepQty(-1)">−</button>'+
      '<input id="qty" type="number" inputmode="numeric" value="'+(S.action==='ตรวจนับ'?'':'1')+'" min="'+(S.action==='ตรวจนับ'?'0':'1')+'" placeholder="'+(S.action==='ตรวจนับ'?'นับได้':'')+'" oninput="showDiff()" style="text-align:center;font-size:18px;font-weight:700">'+
@@ -244,11 +370,13 @@ function render(r){
   if(S.action==='ใช้กับคนไข้'&&!$('hn').value)h+='<div class="note">ยังไม่ได้ใส่ HN คนไข้ (ด้านบน)</div>';
   var label=r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้'?'บันทึกเป็น "ส่ง CSSD" แทน':'บันทึก: '+lab(S.action);
   h+='<div class="row"><button class="btn'+(r.status==='หมดอายุ'?' red':'')+'" style="flex:2" onclick="doSave()">'+label+'</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\'">ยกเลิก</button></div></div>';
-  $('result').innerHTML=h;
+  $('result').innerHTML=h;expHint('exp');
   if(r.status==='หมดอายุ')beep(false);
   var complete=S.action!=='ตรวจนับ'&&it&&r.exp&&r.status!=='หมดอายุ'&&!(p.uid&&r.lastAction==='ใช้กับคนไข้')&&(S.action!=='ใช้กับคนไข้'||$('hn').value);
   if($('auto').checked&&complete)doSave();
 }
+function pickLot(i){var lots=(S.cur.lots||[]).filter(function(l){return l.qty>0});S.pickLot=lots[i];
+  [].forEach.call(document.querySelectorAll('#lotp button'),function(b,j){b.classList.toggle('on',j===i)});$('exp').value=dmyOf(lots[i].exp);expHint('exp')}
 function stepQty(d){var q=$('qty'),min=S.action==='ตรวจนับ'?0:1,cur=parseInt(q.value,10);if(isNaN(cur))cur=S.action==='ตรวจนับ'&&S.cur&&S.cur.stock?S.cur.stock.bal-d:min;q.value=Math.max(min,cur+d);showDiff()}
 // ตรวจนับ: เทียบจำนวนที่นับได้กับยอดในระบบ → ตรง / ขาด / เกิน
 function diffOf(){var r=S.cur;if(S.action!=='ตรวจนับ'||!r||!r.stock||!r.item)return null;var v=$('qty').value;if(v==='')return null;var n=parseInt(v,10);if(isNaN(n))return null;return{sys:r.stock.bal,cnt:n,d:n-r.stock.bal,u:r.item.unit||''}}
@@ -259,7 +387,9 @@ function showDiff(){var el=$('diff');if(!el)return;var x=diffOf();
 function doSave(){
   var r=S.cur,p=r.p;if(!r)return;
   var action=(r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้')?'ส่งคืน':S.action;
-  var rec={action:action,raw:p.raw,key:p.key,uid:p.uid,lot:p.lot,exp:r.exp||($('exp')?$('exp').value:''),qty:$('qty').value,
+  var ex=expRead('exp');if(ex===null){alert('วันหมดอายุไม่ถูกต้อง กรุณาพิมพ์ วว/ดด/ปปปป (ค.ศ.) เช่น 15/12/2026 หรือกด 📅 เลือก');return}
+  var pl=S.pickLot&&!p.uid?S.pickLot:null;
+  var rec={action:action,raw:p.raw,key:p.key,uid:p.uid||(pl&&pl.uid)||'',lot:p.lot||(pl&&pl.lot)||'',exp:ex||'',qty:$('qty').value,
     hn:action==='ใช้กับคนไข้'?$('hn').value.trim():'',staff:store('staff')||'',note:$('note').value};
   if(!r.item){var n=$('nName').value.trim();if(!n){alert('กรุณาตั้งชื่อรายการ');return}
     rec.newItem={name:n,type:$('nType').value,unit:$('nUnit').value,shelf:$('nShelf')?$('nShelf').value:''}}
@@ -284,27 +414,83 @@ function filterList(){var q=$('q').value.toLowerCase();$('list').innerHTML=S.ite
 function pick(code){hide('manual');S.target='item';onCode(code)}
 function useTyped(){var t=$('q').value.trim();if(!t)return;hide('manual');S.target='item';onCode(t)}
 
-var ER=30;
+var ER=-1;
+// ระดับเตือน: หมดแล้ว · ≤1 วัน · ≤7 วัน · ≤30 วัน · ≤60 วัน · ไกลกว่านั้น (รายการที่ตั้งเตือนไว้นานกว่า 60 วัน)
+function lvOf(d){return d===null||d===undefined?'':d<0?'0':d<=1?'1':d<=7?'7':d<=30?'30':d<=60?'60':'x'}
+function lvName(l){return{'0':'หมดอายุแล้ว','1':'ภายใน 1 วัน','7':'ภายใน 7 วัน','30':'ภายใน 30 วัน','60':'ภายใน 60 วัน','x':'ถึงกำหนดเตือน (เกิน 60 วัน)'}[l]||''}
+function lvTag(d){var l=lvOf(d);return l?'<span class="lv lv'+l+'">'+(l==='0'?'หมดแล้ว':l==='x'?'เตือนล่วงหน้า':'≤ '+l+' วัน')+'</span>':''}
 function d2(iso){return iso?iso.split('-').reverse().join('/'):''}
 function dayTxt(d){return d===null||d===undefined?'':(d<0?'หมดแล้ว '+(-d)+' วัน':'เหลือ '+d+' วัน')}
-function dayCol(d){return d===null||d===undefined?'#6b6b6b':d<0?'#c62828':d<=30?'#b26a00':'#0f7a4f'}
-function expRange(n){ER=n;[30,90,180,0].forEach(function(x){$('e-'+x).classList.toggle('on',x===n)});loadExp()}
-function loadExp(){$('expList').textContent='กำลังโหลด…';run('getExpiring',S.pin,ER).then(function(L){
-  $('expList').innerHTML=L.length?L.map(function(x){return'<div class="stk"><div class="n"><b>'+esc(x.name)+'</b><small>'+esc(x.uid||(x.lot?'Lot '+x.lot:''))+'</small></div>'+
+function dayCol(d){return d===null||d===undefined?'#6b6b6b':d<0?'#6d0000':d<=1?'#c62828':d<=7?'#ef5b25':d<=30?'#c47400':d<=60?'#9a7d00':'#0f7a4f'}
+function expRange(n){ER=n;[-1,1,7,30,60,0].forEach(function(x){$('e-'+x).classList.toggle('on',x===n)});loadExp()}
+function whyTxt(x){return x.warnWhy||x.warn&&x.warn!==S.near?'<small style="display:block;color:#5b7fb8;font-weight:700">🔔 '+esc(x.warnWhy||'แจ้งเตือน')+' ก่อนหมดอายุ '+x.warn+' วัน</small>':''}
+var EXPL=[];
+function loadExp(){$('expList').textContent='กำลังโหลด…';run('getExpiring',S.pin,ER).then(function(L){EXPL=L;
+  $('expList').innerHTML=(L.length?'<div class="meta" style="font-size:12px;margin:0 0 4px">แตะรายการเพื่อแก้ EXP ที่บันทึกผิด</div>':'')+(L.length?L.map(function(x,i){return'<div class="stk w'+lvOf(x.days)+'" style="cursor:pointer" onclick="openLotEdit(EXPL['+i+'],\'exp\')"><div class="n"><b>'+esc(x.name)+' '+lvTag(x.days)+'</b><small>'+esc(x.uid||(x.lot?'Lot '+x.lot:''))+' <span class="pen">✏️ แก้ EXP</span></small>'+whyTxt(x)+'</div>'+
    '<div class="nums" style="color:'+dayCol(x.days)+';font-weight:700">'+(x.exp?d2(x.exp)+'<br>'+dayTxt(x.days):'ไม่ระบุ EXP')+'</div><div class="bal">'+x.qty+'<small>คงเหลือ</small></div></div>'}).join('')
-   :'<div class="meta" style="padding:10px">'+(ER?'ไม่มีของที่หมดอายุภายใน '+ER+' วัน 👍':'ยังไม่มีของในสต๊อก')+'</div>'}).catch(function(e){$('expList').textContent=e.message||e})}
+   :'<div class="meta" style="padding:10px">'+(ER<0?'ยังไม่มีของที่ถึงกำหนดเตือน 👍':ER?'ไม่มีของที่หมดอายุภายใน '+ER+' วัน 👍':'ยังไม่มีของในสต๊อก')+'</div>')}).catch(function(e){$('expList').textContent=e.message||e})}
+// ---------- ป๊อปอัพเตือนวันหมดอายุตอนเปิดแอป ----------
+function loadAlerts(pop){return run('getAlerts',S.pin).then(function(L){S.alerts=L;
+  var urgent=L.filter(function(x){return x.days<=7}).length;
+  $('nbExp').innerHTML=L.length?'<span class="nb" style="background:'+(urgent?'#c62828':'#e08600')+'">'+L.length+'</span>':'';
+  if(pop&&L.length&&store('popSkip')!==isoOf(todayD()))showAlertPop(L)}).catch(function(){})}
+function showAlertPop(L){var g={};L.forEach(function(x){var l=lvOf(x.days);(g[l]=g[l]||[]).push(x)});
+  var h='<div class="pop"><h3>🔔 แจ้งเตือนวันหมดอายุ <span class="nb">'+L.length+'</span></h3><div class="meta">ของในสต๊อกที่ถึงกำหนดเตือน (ตามที่ตั้งไว้ของแต่ละรายการ)</div>';
+  ['0','1','7','30','60','x'].forEach(function(l){if(!g[l])return;
+    h+='<div class="grp"><span class="lv lv'+l+'">'+lvName(l)+'</span> '+g[l].length+' รายการ</div>'+g[l].map(function(x){
+      return'<div class="it"><div><b>'+esc(x.name)+'</b><br><small style="color:#888">'+esc(x.uid||(x.lot?'Lot '+x.lot:''))+'</small>'+(x.warnWhy?'<br><small style="color:#5b7fb8;font-weight:700">🔔 '+esc(x.warnWhy)+' (ก่อน '+x.warn+' วัน)</small>':'')+
+        '</div><div style="text-align:right;white-space:nowrap"><b style="color:'+dayCol(x.days)+'">'+d2(x.exp)+'</b><br><small style="color:'+dayCol(x.days)+';font-weight:700">'+(x.days===0?'หมดวันนี้':dayTxt(x.days))+'</small><br><small>คงเหลือ '+x.qty+'</small></div></div>'}).join('')});
+  h+='<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="closeModal();tab(\'exp\')">ดูทั้งหมด</button><button class="btn gray" style="flex:1" onclick="closeModal()">รับทราบ</button></div>'+
+    '<label style="margin-top:10px"><input type="checkbox" id="popSkip" style="width:auto" onchange="store(\'popSkip\',this.checked?isoOf(todayD()):\'\')"> ไม่ต้องแสดงอีกวันนี้ (เครื่องนี้)</label></div>';
+  $('mbox').innerHTML=h;show('modal')}
+// ---------- ตั้งค่าแจ้งเตือนก่อนหมดอายุ ของแต่ละรายการ ----------
+function openWarn(i){var x=STK[i];S.wItem=x;var cur=x.warn||'';
+  $('mbox').innerHTML='<h3>🔔 แจ้งเตือนก่อนหมดอายุ</h3><div class="meta">'+esc(x.name)+'<br>ตอนนี้: <b>'+(x.warn?x.warn+' วัน':'ค่าเริ่มต้น '+S.near+' วัน')+'</b>'+(x.warnWhy?' · '+esc(x.warnWhy):'')+'</div>'+
+    '<label>เตือนล่วงหน้ากี่วันก่อนหมดอายุ</label><div class="wchips" id="wch">'+[1,7,30,60,90].map(function(d){return'<button class="'+(+cur===d?'on':'')+'" onclick="setW('+d+')">'+d+'</button>'}).join('')+'</div>'+
+    '<input id="wdays" type="number" inputmode="numeric" min="0" max="1000" placeholder="หรือพิมพ์จำนวนวันเอง (ว่าง = '+S.near+' วัน)" value="'+cur+'" oninput="setW(+this.value,1)">'+
+    '<label>เหตุผล / สิ่งที่ต้องทำ (แสดงในแจ้งเตือน)</label><input id="wwhy" placeholder="เช่น แลกคืนบริษัท" value="'+esc(x.warnWhy||'')+'">'+
+    '<div class="chips">'+['แลกคืนบริษัท','ส่ง CSSD ทำใหม่','สั่งซื้อเพิ่ม'].map(function(t){return'<button onclick="$(\'wwhy\').value=\''+t+'\'">'+t+'</button>'}).join('')+'</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" style="flex:2" onclick="saveWarn()">บันทึก</button><button class="btn gray" style="flex:1" onclick="closeModal()">ปิด</button></div>'+
+    (x.warn?'<button class="btn gray sm" style="width:100%;margin-top:8px" onclick="$(\'wdays\').value=\'\';$(\'wwhy\').value=\'\';saveWarn()">กลับไปใช้ค่าเริ่มต้น ('+S.near+' วัน)</button>':'');
+  show('modal')}
+function setW(d,typed){if(!typed)$('wdays').value=d;[].forEach.call(document.querySelectorAll('#wch button'),function(b){b.classList.toggle('on',+b.textContent===d)})}
+function saveWarn(){var x=S.wItem,d=$('wdays').value.trim(),w=$('wwhy').value.trim();if(d!==''&&!(+d>=0&&+d<=1000)){alert('จำนวนวันไม่ถูกต้อง');return}
+  run('setItemAlert',x.key,d,w,S.pin).then(function(){closeModal();toast('✅ ตั้งแจ้งเตือน '+x.name+(d?' ก่อน '+d+' วัน':' = ค่าเริ่มต้น'),'#0f7a4f');loadStock();loadAlerts(false)})
+   .catch(function(e){alert('บันทึกไม่สำเร็จ: '+(e.message||e))})}
 function toggleLots(i){var el=$('lots-'+i);if(el)el.classList.toggle('hide')}
-var STK=[],SF='act';
-function stockFilter(f){SF=f;['act','low','all'].forEach(function(x){$('f-'+x).classList.toggle('on',x===f)});drawStock()}
-function loadStock(){$('stockList').textContent='กำลังโหลด…';run('getStock',S.pin).then(function(L){STK=L;drawStock()}).catch(function(e){$('stockList').textContent=e.message||e})}
-function drawStock(){var q=($('sq').value||'').toLowerCase();
-  var L=STK.filter(function(x){return(!q||(x.name+' '+x.key).toLowerCase().indexOf(q)>=0)&&(SF==='all'||(SF==='low'?x.low:(x.in||x.used||x.ret)))});
-  var tin=0,tuse=0,tlow=0;STK.forEach(function(x){tin+=x.in;tuse+=x.used;if(x.low)tlow++});
-  var h='<div class="sum"><div><b>'+tin+'</b>รับเข้ารวม</div><div><b>'+tuse+'</b>ใช้รวม</div><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ต่ำกว่าขั้นต่ำ</div></div>';
-  h+=L.length?L.map(function(x,i){var lots=(x.lots||[]);return'<div class="stk'+(x.low?' low':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap'+(lots.length?';cursor:pointer':'')+'" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+'</b><small>'+esc(x.type)+(x.min?' · ขั้นต่ำ '+x.min:'')+'</small>'+(x.nearExp?'<small style="display:block;color:'+dayCol(x.nearDays)+';font-weight:700">EXP ใกล้สุด '+d2(x.nearExp)+' ('+dayTxt(x.nearDays)+')'+(lots.length>1?' · แตะดู '+lots.length+' Lot':'')+'</small>':(x.bal>0?'<small style="display:block">ไม่ระบุ EXP</small>':''))+'</div>'+
-    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>ส่ง CSSD '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+(lots.length?'<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l){return'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><b>'+l.qty+'</b></div>'}).join('')+'</div>':'')+'</div>'}).join('')
-   :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการต่ำกว่าขั้นต่ำ 👍':'ไม่พบรายการ')+'</div>';
+var STK=[],SF='act',COLL=window.Intl&&Intl.Collator?new Intl.Collator(['en','th'],{numeric:true,sensitivity:'base'}):null;
+function byName(a,b){return COLL?COLL.compare(String(a.name).trim(),String(b.name).trim()):String(a.name).localeCompare(String(b.name))}
+function stockFilter(f){SF=f;['act','low','over','all'].forEach(function(x){$('f-'+x).classList.toggle('on',x===f)});drawStock()}
+function loadStock(){$('stockList').textContent='กำลังโหลด…';run('getStock',S.pin).then(function(L){STK=L.slice().sort(byName);drawStock()}).catch(function(e){$('stockList').textContent=e.message||e})}
+function drawStock(){var q=($('sq').value||'').toLowerCase(),ty=$('stype').value;
+  var L=STK.filter(function(x){return(!q||(x.name+' '+x.key).toLowerCase().indexOf(q)>=0)&&(!ty||x.type===ty)&&
+    (SF==='all'||(SF==='low'?x.low:SF==='over'?x.over:(x.in||x.used||x.ret)))});
+  var tin=0,tuse=0,tlow=0,tover=0;STK.forEach(function(x){tin+=x.in;tuse+=x.used;if(x.low)tlow++;if(x.over)tover++});
+  var h='<div class="sum" style="grid-template-columns:repeat(4,1fr)"><div><b>'+tin+'</b>รับเข้ารวม</div><div><b>'+tuse+'</b>ใช้รวม</div><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ถึงขั้นต่ำ</div><div><b style="color:'+(tover?'#c25e00':'inherit')+'">'+tover+'</b>เกินสูงสุด</div></div>';
+  h+=L.length?L.map(function(x){var i=STK.indexOf(x),lots=(x.lots||[]);
+    var mm=(x.min?'Min '+x.min:'')+(x.min&&x.max?' · ':'')+(x.max?'Max '+x.max:''),W=x.warn||S.near,due=x.nearExp&&x.nearDays!==null&&x.nearDays<=W;
+    return'<div class="stk'+(x.low?' low':'')+(x.over?' over':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap;cursor:pointer" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+
+      (x.low?'<span class="tag r">ถึงขั้นต่ำ</span>':'')+(x.over?'<span class="tag o">เกินสูงสุด</span>':'')+'</b><small>'+esc(x.type)+(mm?' · '+mm:'')+'</small>'+
+      (x.nearExp?'<small style="display:block;color:'+dayCol(x.nearDays)+';font-weight:700">EXP ใกล้สุด '+d2(x.nearExp)+' ('+dayTxt(x.nearDays)+') '+(due?lvTag(x.nearDays):'')+(lots.length>1?' · แตะดู '+lots.length+' Lot':'')+'</small>':(x.bal>0?'<small style="display:block">ไม่ระบุ EXP · แตะเพื่อดู</small>':''))+
+      (x.warn?'<small style="display:block;color:#5b7fb8;font-weight:700">🔔 เตือนก่อน '+x.warn+' วัน'+(x.warnWhy?' · '+esc(x.warnWhy):'')+'</small>':'')+'</div>'+
+    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>ส่ง CSSD '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+
+    ('<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l,j){return'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><span style="white-space:nowrap"><b style="margin-right:8px">'+l.qty+'</b><button class="btn gray sm" style="padding:5px 9px;font-size:12px" onclick="event.stopPropagation();openLotEdit(lotObj('+i+','+j+'),\'stock\')">✏️ EXP</button></span></div>'}).join('')+
+      '<button class="btn sm" style="width:100%;margin-top:6px;background:#5b7fb8" onclick="event.stopPropagation();openWarn('+i+')">🔔 ตั้งแจ้งเตือนก่อนหมดอายุ ('+(x.warn?x.warn+' วัน':'ค่าเริ่มต้น '+S.near+' วัน')+')</button></div>')+'</div>'}).join('')
+   :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการที่ถึงขั้นต่ำ 👍':SF==='over'?'ไม่มีรายการที่เกินสูงสุด 👍':'ไม่พบรายการ')+'</div>';
   $('stockList').innerHTML=h}
+function lotObj(i,j){var x=STK[i],l=x.lots[j];return{key:x.key,name:x.name,uid:l.uid,lot:l.lot,exp:l.exp,qty:l.qty}}
+// แก้ EXP ทั้ง Lot (ทุกบันทึกของซอง / Lot นั้น)
+function openLotEdit(l,from){S.lotEd={l:l,from:from};
+  $('mbox').innerHTML='<h3>แก้วันหมดอายุ</h3><div class="meta">'+esc(l.name)+'<br>'+esc(l.uid||(l.lot?'Lot '+l.lot:'ไม่มีรหัสซอง/Lot'))+' · คงเหลือ '+l.qty+'<br>EXP เดิม: <b>'+(l.exp?d2(l.exp):'ไม่ระบุ')+'</b></div>'+
+    '<label>EXP ที่ถูกต้อง</label>'+expHTML('lexp',l.exp)+'<div class="note" style="font-size:13px">แก้ทุกบันทึกของ'+(l.uid?'ซองนี้':' Lot / EXP นี้')+' ในชีตพร้อมกัน และบันทึกชื่อผู้แก้ไว้ในหมายเหตุ</div>'+
+    '<div class="row"><button class="btn" style="flex:2" onclick="saveLotEdit()">บันทึก EXP ใหม่</button><button class="btn gray" style="flex:1" onclick="closeModal()">ปิด</button></div>';
+  show('modal');expHint('lexp')}
+function saveLotEdit(){var e=S.lotEd,l=e.l,nw=expRead('lexp');if(nw===null){alert('วันหมดอายุไม่ถูกต้อง');return}
+  if(nw===(l.exp||'')){closeModal();return}
+  $('mbox').insertAdjacentHTML('beforeend','<div class="meta" id="msaving">กำลังบันทึก…</div>');
+  run('editLotExp',l.key,l.uid||'',l.lot||'',l.exp||'',nw,store('staff')||'',S.pin).then(function(r){closeModal();toast('✅ แก้ EXP แล้ว ('+r.rows+' บันทึก)','#0f7a4f');e.from==='exp'?loadExp():loadStock()})
+   .catch(function(x){var m=$('msaving');if(m)m.remove();alert('แก้ไม่สำเร็จ: '+(x.message||x))})}
+function closeModal(){hide('modal');$('mbox').innerHTML=''}
 // ---------- แท็บล่าสุด: แยกตามวัน + เลือกประเภท ----------
 var LOG=[],LA='all',DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var ACTS=[['รับเข้า','a-in'],['ใช้กับคนไข้','a-use'],['ตรวจนับ','a-cnt'],['ส่งคืน','a-cssd']];
@@ -322,17 +508,39 @@ function dayLabel(k){if(k==='?')return'ไม่ระบุวันที่';
   var diff=Math.round((t-dt)/864e5),pre=diff===0?'วันนี้ · ':diff===1?'เมื่อวาน · ':'';
   return pre+'วัน'+DOW[dt.getDay()]+'ที่ '+(+p[2])+' '+MON[p[1]-1]+' '+(+p[0]+543)}
 function loadLog(){$('logList').textContent='กำลังโหลด…';run('getRecent',S.pin).then(function(L){
-  LOG=L.map(function(r){var x=splitDT(r[0]);return{key:x.key,tm:x.tm,act:String(r[1]||''),name:r[2],qty:r[4]===''||r[4]==null?1:+r[4],hn:r[5],by:r[6],st:r[7],nt:r[8]||''}});
+  LOG=L.map(function(r,i){var x=splitDT(r[0]),nt=String(r[8]||'');return{i:i,key:x.key,tm:x.tm,dt:r[0],act:String(r[1]||''),name:r[2],qty:r[4]===''||r[4]==null?1:+r[4],hn:r[5],by:r[6],st:r[7],
+    nt:nt.replace(/\s*\[[^\]]*\]/g,'').trim(),aud:(nt.match(/\[[^\]]*\]/g)||[]).join(' '),row:r[9],ts:r[10],exp:r[11]||'',lot:r[12]||'',uid:r[13]||''}});
   var days=[];LOG.forEach(function(r){if(days.indexOf(r.key)<0)days.push(r.key)});days.sort().reverse();
   var cur=$('lgDay').value;
   $('lgDay').innerHTML='<option value="all">ทุกวัน ('+days.length+' วัน)</option>'+days.map(function(k){return'<option value="'+k+'">'+dayLabel(k)+'</option>'}).join('');
   if(cur&&days.indexOf(cur)>=0)$('lgDay').value=cur;
   drawLog()}).catch(function(e){$('logList').textContent=e.message||e})}
 function setLA(a){LA=a;drawLog()}
+// แก้ไขบันทึก: EXP / จำนวน / HN / หมายเหตุ · หรือยกเลิกรายการ (ไม่นับในสต๊อก)
+function openEdit(i){var r=LOG[i];if(!r)return;S.ed=r;
+  $('mbox').innerHTML='<h3>แก้ไขบันทึก</h3><div class="meta">'+esc(r.name)+'<br><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span> '+esc(r.dt)+(r.by?' · โดย '+esc(r.by):'')+(r.uid?'<br>'+esc(r.uid):r.lot?'<br>Lot '+esc(r.lot):'')+'</div>'+
+    '<label>วันหมดอายุ (EXP)</label>'+expHTML('eexp',r.exp)+
+    '<div class="row"><div style="flex:1"><label>'+(r.act==='ตรวจนับ'?'จำนวนที่นับได้':'จำนวน')+'</label><input id="eqty" type="number" inputmode="numeric" min="'+(r.act==='ตรวจนับ'?0:1)+'" value="'+r.qty+'" style="text-align:center;font-size:18px;font-weight:700"></div>'+
+    (r.act==='ใช้กับคนไข้'?'<div style="flex:1.4"><label>HN</label><input id="ehn" value="'+esc(r.hn||'')+'"></div>':'')+'</div>'+
+    '<label>หมายเหตุ</label><input id="enote" value="'+esc(r.nt)+'">'+
+    '<div class="row" style="margin-top:12px"><button class="btn" style="flex:2" onclick="saveEdit()">บันทึกการแก้ไข</button><button class="btn gray" style="flex:1" onclick="closeModal()">ปิด</button></div>'+
+    '<button class="btn red sm" style="width:100%;margin-top:10px" onclick="cancelRec()">🗑 ยกเลิกรายการนี้ (สแกนผิด / ซ้ำ · ไม่นับในสต๊อก)</button>'+
+    '<div class="meta" style="font-size:12px;margin-top:8px">ทุกการแก้ไขจะบันทึกชื่อผู้แก้และเวลาไว้ในหมายเหตุในชีต</div>';
+  show('modal');expHint('eexp')}
+function saveEdit(){var r=S.ed,ex=expRead('eexp');if(ex===null){alert('วันหมดอายุไม่ถูกต้อง กรุณาพิมพ์ วว/ดด/ปปปป (ค.ศ.)');return}
+  var q=$('eqty').value;if(r.act==='ตรวจนับ'?!(parseInt(q,10)>=0):!(parseInt(q,10)>=1)){alert('จำนวนไม่ถูกต้อง');return}
+  var ch={exp:ex||'',qty:q,note:$('enote').value,staff:store('staff')||''};if($('ehn'))ch.hn=$('ehn').value;
+  editRun(r,ch,'✅ แก้ไขแล้ว')}
+function cancelRec(){var r=S.ed;var why=prompt('ยกเลิกรายการ "'+lab(r.act)+' '+r.name+' ×'+r.qty+'"\nระบุเหตุผล (เช่น สแกนซ้ำ / สแกนผิดรายการ)','สแกนซ้ำ');if(why===null)return;
+  editRun(r,{cancel:true,reason:why,staff:store('staff')||''},'🗑 ยกเลิกรายการแล้ว')}
+function editRun(r,ch,msg){$('mbox').insertAdjacentHTML('beforeend','<div class="meta" id="msaving" style="margin-top:8px">กำลังบันทึก…</div>');
+  run('editLog',r.row,r.ts,ch,S.pin).then(function(x){closeModal();toast(x.changed===false?'ไม่มีอะไรเปลี่ยน':msg,'#0f7a4f');loadLog()})
+   .catch(function(e){var m=$('msaving');if(m)m.remove();alert('บันทึกไม่สำเร็จ: '+(e.message||e))})}
 function cntQ(r){return r.act==='ตรวจนับ'?1:r.qty}   // ตรวจนับ: นับเป็นจำนวนครั้ง ไม่ใช่จำนวนชิ้น
 function sumBy(L){var o={};L.forEach(function(r){o[r.act]=(o[r.act]||0)+cntQ(r)});return o}
+function live(r){return r.act!=='ยกเลิก'}
 function drawLog(){
-  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.reduce(function(s,r){return s+cntQ(r)},0);
+  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.filter(live).reduce(function(s,r){return s+cntQ(r)},0);
   // ปุ่มเลือกประเภท พร้อมจำนวนรวม (ตามวันที่เลือก)
   $('lgAct').innerHTML='<button class="'+(LA==='all'?'on':'')+'" onclick="setLA(\'all\')">ทั้งหมด<b>'+all+'</b></button>'+
     ACTS.map(function(k){return'<button class="'+(LA===k[0]?'on':'')+'" onclick="setLA(\''+k[0]+'\')">'+icon(k[0])+' '+lab(k[0])+'<b>'+(tot[k[0]]||0)+'</b></button>'}).join('');
@@ -342,9 +550,9 @@ function drawLog(){
   $('logList').innerHTML=order.map(function(k){var rows=g[k],sm=sumBy(rows);
     return'<div class="lg-day"><div class="lg-dh"><b>'+esc(dayLabel(k))+'</b><div class="lg-tot">'+
       ACTS.filter(function(a){return sm[a[0]]}).map(function(a){return'<span>'+icon(a[0])+' '+lab(a[0])+' '+sm[a[0]]+(a[0]==='ตรวจนับ'?' ครั้ง':'')+'</span>'}).join('')+
-      '<span>รวม '+rows.length+' ครั้ง</span></div></div>'+
-      rows.map(function(r){return'<div class="lg-it"><div class="lg-tm">'+esc(r.tm||'-')+'</div><div class="lg-bd"><div class="nm">'+esc(r.name||'-')+'</div>'+
-        '<div class="sub"><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span>'+(r.by?'<span style="white-space:nowrap">โดย '+esc(r.by)+'</span>':'')+(r.hn?'<br>HN '+esc(r.hn):'')+(r.nt?'<br><span style="color:'+(/^ขาด/.test(r.nt)?'#c62828':/^เกิน/.test(r.nt)?'#b26a00':/^ตรงกับระบบ/.test(r.nt)?'#0b5d3b':'#6b6b6b')+';font-weight:'+(/^(ขาด|เกิน|ตรง)/.test(r.nt)?'700':'400')+'">'+esc(r.nt)+'</span>':'')+(r.st&&r.st!=='ไม่ทราบวันหมดอายุ'&&r.st!=='ปกติ'?'<br>'+esc(r.st):'')+'</div></div>'+
+      '<span>รวม '+rows.filter(live).length+' ครั้ง</span></div></div>'+
+      rows.map(function(r){var ok=live(r)&&r.row;return'<div class="lg-it'+(live(r)?'':' x')+(ok?' ed':'')+'"'+(ok?' onclick="openEdit('+r.i+')"':'')+'><div class="lg-tm">'+esc(r.tm||'-')+'</div><div class="lg-bd"><div class="nm">'+esc(r.name||'-')+'</div>'+
+        '<div class="sub"><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span>'+(r.by?'<span style="white-space:nowrap">โดย '+esc(r.by)+'</span>':'')+(r.hn?'<br>HN '+esc(r.hn):'')+(r.nt?'<br><span style="color:'+(/^ขาด/.test(r.nt)?'#c62828':/^เกิน/.test(r.nt)?'#b26a00':/^ตรงกับระบบ/.test(r.nt)?'#0b5d3b':'#6b6b6b')+';font-weight:'+(/^(ขาด|เกิน|ตรง)/.test(r.nt)?'700':'400')+'">'+esc(r.nt)+'</span>':'')+(r.exp?'<br>EXP '+d2(r.exp):'')+(r.st&&r.st!=='ไม่ทราบวันหมดอายุ'&&r.st!=='ปกติ'&&live(r)?' · '+esc(r.st):'')+(r.aud?'<br><small style="color:#8a8a8a">'+esc(r.aud)+'</small>':'')+(ok?'<br><span class="pen">✏️ แตะเพื่อแก้ไข</span>':'')+'</div></div>'+
         '<div class="lg-q">'+(r.act==='ตรวจนับ'?'<small style="font-size:11px;font-weight:600;color:#6b6b6b">นับได้</small> '+r.qty:'×'+r.qty)+'</div></div>'}).join('')+'</div>'}).join('')}
 
 // ---------- แท็บ ----------
