@@ -334,6 +334,10 @@ function calPick(iso){var el=$(CAL.id);if(el){el.value=dmyOf(iso);expHint(CAL.id
 function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function render(r){
   S.cur=r;var p=r.p,it=r.item;
+  // ใช้ / ส่ง CSSD ของที่สแกนรหัสรวม (ไม่มี EXP ในบาร์โค้ด): แสดงสถานะตาม Lot ที่หมดอายุก่อน
+  var lots0=(r.lots||[]).filter(function(l){return l.qty>0});
+  if(!r.exp&&!p.uid&&lots0.length&&(S.action==='ใช้กับคนไข้'||S.action==='ส่งคืน')){var f0=lots0[0];r.exp=f0.exp;r.daysLeft=f0.days;
+    r.status=f0.days==null?'ไม่ทราบวันหมดอายุ':f0.days<0?'หมดอายุ':f0.days<=S.near?'ใกล้หมดอายุ':'ปกติ'}
   var cls=r.status==='หมดอายุ'?'bad':r.status==='ใกล้หมดอายุ'?'warn':r.exp?'ok':'';
   var b=r.status==='หมดอายุ'?'b-bad':r.status==='ใกล้หมดอายุ'?'b-warn':r.exp?'b-ok':'b-na';
   var expTxt=r.exp?(r.exp.split('-').reverse().join('/')+(r.daysLeft!=null?' (เหลือ '+r.daysLeft+' วัน)':'')):'-';
