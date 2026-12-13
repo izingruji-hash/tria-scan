@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root{--brown:#0f7a4f;--beige:#e7f5ee;--ok:#0b5d3b;--warn:#b26a00;--bad:#c62828;--ink:#222;--mute:#6b6b6b}
   *{box-sizing:border-box}
@@ -73,7 +74,12 @@
   .lg-bd .nm{font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
   .lg-bd .sub{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.5}
   .lg-a{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;margin-right:6px}
-  .a-in{background:#2f9e6b}.a-use{background:#1565c0}.a-cnt{background:#7b6f00}.a-cssd{background:#c2410c}.a-oth{background:#9e9e9e}
+  .a-in{background:#2f9e6b}.a-use{background:#1565c0}.a-cnt{background:#7b6f00}.a-cssd{background:#c2410c}.a-back{background:#6a3fb5}
+  .acts button[data-a="ตรวจนับ"]{grid-column:span 2}
+  .cday{background:#fff4d6;border:2px solid #e0a800;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;color:#7a5600}
+  .cday button{margin-top:6px}
+  .stk.cssd{border-left:6px solid #6a3fb5}
+  .tag.p{background:#6a3fb5;color:#fff}.a-oth{background:#9e9e9e}
   .lg-q{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
   .list button{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit}
   .stk.over{border-left:6px solid #e08600;background:#fff8ee}.stk.over .bal{color:#c25e00}
@@ -115,6 +121,26 @@
   .pop .it{display:flex;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:14px}
   .wchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.wchips button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:15px;font-weight:700}
   .wchips button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+  /* หน้าสแกน: กล้องอยู่บน ปุ่มอยู่ล่าง */
+  .camwrap{background:#0d1f17;border-radius:14px;padding:8px;margin-bottom:10px}
+  .camwrap .camtools{margin:0 0 6px}.camwrap .camtools button{background:rgba(255,255,255,.12);color:#e7f5ee;border-color:rgba(255,255,255,.25)}
+  .camwrap .camtools button.on{background:#2f9e6b;border-color:#2f9e6b;color:#fff}
+  .camwrap #reader{margin:0}
+  #camPh{height:230px;border-radius:10px;border:2px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfe6d9;font-size:16px;font-weight:700;cursor:pointer;gap:4px}
+  #camPh span{font-size:42px}#camPh small{font-weight:500;font-size:12px;color:#9fbfb0}
+  #camPh.mini{height:54px;flex-direction:row;gap:8px;font-size:15px}#camPh.mini span{font-size:22px}#camPh.mini small{display:none}
+  #stopBox .btn{margin-top:6px}
+  .dock{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-top:12px}
+  .dock .acts{margin-bottom:8px}.dock .big{margin:8px 0 2px}
+  .dock h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+  .linkbox{background:#eaf1fb;border-radius:10px;padding:10px;margin:8px 0}
+  .linkbox .list{max-height:220px;overflow:auto;border-radius:8px;margin-top:6px}
+  .linkbox .list button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .linkbox .list button em{font-style:normal;color:#fff;background:#24508f;border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap}
+  .or{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:10px 0 4px}.or:before,.or:after{content:"";flex:1;border-top:1px solid #ddd}
+  .newbtn{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:2px dashed #0f7a4f;background:#f3fbf6;color:#0f7a4f;font:inherit;font-weight:700}
+  .qrnew{display:flex;gap:12px;align-items:center;background:#f6fbf8;border:1px solid #cfe6d9;border-radius:12px;padding:10px;margin:10px 0}
+  .qrnew svg{width:110px;height:110px;flex:none}.qrnew b{font-size:20px;color:var(--brown);display:block}
 </style>
 </head>
 <body>
@@ -123,47 +149,57 @@
 <main>
 <!-- ===== แท็บสแกน ===== -->
 <section id="tab-scan">
-  <div class="acts" id="acts"></div>
+  <div id="cday" class="cday hide"></div>
 
-  <div id="hnBox" class="hide">
-    <label>HN คนไข้ (ใช้ต่อเนื่องจนกว่าจะล้าง)</label>
-    <div class="row">
-      <input id="hn" placeholder="เช่น 5-69-042239" inputmode="text">
-      <button class="btn sm" onclick="startScan('hn')">สแกน</button>
-      <button class="btn sm gray" onclick="$('hn').value=''">ล้าง</button>
-    </div>
+  <!-- กล้อง (ด้านบน) -->
+  <div class="camwrap">
+    <div class="camtools" id="camMode"></div>
+    <div id="camPh" onclick="startScan('item')"><span>📷</span>แตะเพื่อเปิดกล้องสแกน<small>หรือใช้เครื่องยิงบาร์โค้ด / ปุ่มด้านล่าง</small></div>
+    <div id="reader"></div>
+    <div id="stopBox" class="hide"><div class="camtools" id="camTools"></div><button class="btn gray sm" style="width:100%" onclick="stopScan()">ปิดกล้อง</button></div>
   </div>
-
-  <div class="row" style="margin-top:0"><input id="wedge" placeholder="⌨️ เครื่องยิงบาร์โค้ด / พิมพ์รหัส แล้วกด Enter" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
-    onkeydown="if(event.key==='Enter'){event.preventDefault();var t=this.value.trim();this.value='';if(t){S.target='item';onCode(t)}}"></div>
-  <div class="big">
-    <button onclick="startScan('item')">📷<br>สแกน</button>
-    <button class="alt" onclick="$('file').click()">📸<br>ถ่ายรูป</button>
-    <button class="alt2" onclick="openManual()">⌨️<br>เลือกรายการ</button>
-  </div>
-  <input type="file" id="file" accept="image/*" capture="environment" class="hide" onchange="scanFile(this)">
-  <div class="camtools" id="camMode"></div>
-  <div id="reader"></div>
-  <div id="stopBox" class="hide"><div class="camtools" id="camTools"></div><button class="btn gray" style="width:100%" onclick="stopScan()">ปิดกล้อง</button></div>
   <div id="fileReader" class="hide"></div>
+
+  <div id="result"></div>
 
   <div id="manual" class="hide card">
     <h3>เลือกรายการ (ของที่ไม่มีบาร์โค้ด)</h3>
     <input id="q" placeholder="พิมพ์ค้นหา หรือพิมพ์รหัสบาร์โค้ด" oninput="filterList()">
     <div class="list" id="list"></div>
-    <button class="btn gray sm" style="margin-top:8px" onclick="useTyped()">ใช้ข้อความที่พิมพ์เป็นรหัส</button>
-    <button class="btn gray sm" style="margin-top:8px" onclick="hide('manual')">ปิด</button>
+    <button class="newbtn" onclick="openNewItem()">➕ ของใหม่ ไม่มีบาร์โค้ด และไม่มีในระบบ<br><small style="font-weight:500">ระบบออกรหัส TRIA-S… ให้ + ส่งเข้าคิวพิมพ์ฉลาก</small></button>
+    <div class="row"><button class="btn gray sm" style="flex:1" onclick="useTyped()">ใช้ข้อความที่พิมพ์เป็นรหัส</button>
+    <button class="btn gray sm" style="flex:1" onclick="hide('manual')">ปิด</button></div>
   </div>
 
-  <div id="result"></div>
-  <label style="margin-top:14px"><input type="checkbox" id="auto" style="width:auto"> บันทึกอัตโนมัติทีละ 1 ชิ้น และสแกนต่อทันที (ใช้เมื่อสแกนทีละชิ้นจำนวนมาก)</label>
+  <!-- ปุ่มต่าง ๆ (ด้านล่าง) -->
+  <div class="dock">
+    <h4>งานที่ทำ</h4>
+    <div class="acts" id="acts"></div>
+    <div id="hnBox" class="hide">
+      <label>HN คนไข้ (ใช้ต่อเนื่องจนกว่าจะล้าง)</label>
+      <div class="row">
+        <input id="hn" placeholder="เช่น 5-69-042239" inputmode="text">
+        <button class="btn sm" onclick="startScan('hn')">สแกน</button>
+        <button class="btn sm gray" onclick="$('hn').value=''">ล้าง</button>
+      </div>
+    </div>
+    <div class="row"><input id="wedge" placeholder="⌨️ เครื่องยิงบาร์โค้ด / พิมพ์รหัส แล้วกด Enter" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+      onkeydown="if(event.key==='Enter'){event.preventDefault();var t=this.value.trim();this.value='';if(t){S.target='item';onCode(t)}}"></div>
+    <div class="big">
+      <button onclick="startScan('item')">📷<br>สแกน</button>
+      <button class="alt" onclick="$('file').click()">📸<br>ถ่ายรูป</button>
+      <button class="alt2" onclick="openManual()">⌨️<br>เลือกรายการ</button>
+    </div>
+    <input type="file" id="file" accept="image/*" capture="environment" class="hide" onchange="scanFile(this)">
+    <label style="margin-top:8px"><input type="checkbox" id="auto" style="width:auto"> บันทึกอัตโนมัติทีละ 1 ชิ้น และสแกนต่อทันที (ใช้เมื่อสแกนทีละชิ้นจำนวนมาก)</label>
+  </div>
 </section>
 
 <!-- ===== แท็บสต๊อก ===== -->
 <section id="tab-stock" class="hide">
   <h3 style="margin:4px 0">สต๊อกคงเหลือ</h3>
   <div class="row" style="margin:4px 0"><input id="sq" placeholder="ค้นหาชื่อรายการ" oninput="drawStock()" style="flex:2"><select id="stype" onchange="drawStock()" style="flex:1"><option value="">ทุกประเภท</option></select></div>
-  <div class="chips"><button id="f-act" class="on" onclick="stockFilter('act')">มีการเคลื่อนไหว</button><button id="f-low" onclick="stockFilter('low')">🔴 ถึงขั้นต่ำ</button><button id="f-over" onclick="stockFilter('over')">🟠 เกินสูงสุด</button><button id="f-all" onclick="stockFilter('all')">ทั้งหมด</button></div>
+  <div class="chips"><button id="f-act" class="on" onclick="stockFilter('act')">มีการเคลื่อนไหว</button><button id="f-low" onclick="stockFilter('low')">🔴 ถึงขั้นต่ำ</button><button id="f-over" onclick="stockFilter('over')">🟠 เกินสูงสุด</button><button id="f-cssd" onclick="stockFilter('cssd')">🧺 ค้าง CSSD</button><button id="f-nc" onclick="stockFilter('nc')">🔢 ยังไม่นับเดือนนี้</button><button id="f-all" onclick="stockFilter('all')">ทั้งหมด</button></div>
   <div class="meta" style="font-size:12px;margin:-2px 0 4px">เรียงตามชื่อ A–Z · ตั้ง Min / Max ได้ที่ชีต "รายการ" คอลัมน์ F–G · แตะรายการเพื่อดู Lot และแก้ EXP</div>
   <div id="stockList" class="meta">กำลังโหลด…</div>
 </section>
@@ -222,18 +258,23 @@ function init(){
     if(need&&!S.pin){S.pin=prompt('ใส่ PIN ของแผนก')||'';store('pin',S.pin)}
     return run('getInit',S.pin)
   }).then(function(d){
-    S.items=d.items;S.types=d.types;S.near=d.nearDays;
+    S.items=d.items;S.types=d.types;S.near=d.nearDays;S.copies=d.labelCopies;
     $('stype').innerHTML='<option value="">ทุกประเภท</option>'+d.types.map(function(t){return'<option>'+esc(t)+'</option>'}).join('');
     drawCamMode();
     $('acts').innerHTML=d.actions.map(function(a){return '<button data-a="'+a+'" onclick="setAction(this.dataset.a)">'+icon(a)+' '+lab(a)+'</button>'}).join('');
     setAction(store('action')||'ใช้กับคนไข้');
-    loadAlerts(true);
+    loadAlerts(true);countDayBanner();
   }).catch(function(e){store('pin','');alert('เข้าระบบไม่ได้: '+(e.message||e))});
 }
-function icon(a){return{'รับเข้า':'📥','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'🧺'}[a]||''}
+function icon(a){return{'รับเข้า':'📥','รับคืน CSSD':'🔄','ใช้กับคนไข้':'🩺','ตรวจนับ':'🔢','ส่งคืน':'🧺'}[a]||''}
 function lab(a){return a==='ส่งคืน'?'ส่ง CSSD':a}   // ในชีตยังบันทึกเป็น "ส่งคืน" (ระบบคำนวณสต๊อกใช้คำนี้) แต่แสดงบนหน้าจอเป็น "ส่ง CSSD"
+// วันที่ 1 ของเดือน: เตือนนับสต๊อก (ยอดที่นับได้จะเป็นยอดตั้งต้นของเดือน)
+function countDayBanner(){var d=new Date();if(d.getDate()!==1)return;
+  $('cday').innerHTML='🔢 วันนี้วันที่ 1 นับสต๊อกประจำเดือน<div style="font-weight:500;font-size:13px;margin-top:2px">นับของที่อยู่บนชั้นทุกรายการ ยอดที่นับได้จะเป็นยอดตั้งต้นของเดือนนี้ (ของที่อยู่ที่ CSSD ไม่ต้องนับ ระบบแยกไว้ให้)</div>'+
+    '<button class="btn sm" onclick="setAction(\'ตรวจนับ\')">เลือก 🔢 ตรวจนับ</button>';show('cday')}
 function setAction(a){S.action=a;store('action',a);[].forEach.call(document.querySelectorAll('#acts button'),function(b){b.classList.toggle('on',b.dataset.a===a)});
-  a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=false;$('result').innerHTML=''}
+  a==='ใช้กับคนไข้'?show('hnBox'):hide('hnBox');$('auto').checked=false;
+  if(S.cur&&$('result').innerHTML)render(S.cur);else $('result').innerHTML=''}   // เปลี่ยนงานหลังสแกน = แสดงการ์ดเดิมใหม่ ไม่ต้องสแกนซ้ำ
 
 // ---------- กล้อง ----------
 // ทำให้สแกนเร็วขึ้น: (1) เลือกชนิดรหัสให้ตรง (บาร์โค้ดเส้น / QR) ระบบไม่ต้องลองทุกแบบ (2) กล้องความละเอียดสูง + โฟกัสต่อเนื่อง
@@ -246,11 +287,13 @@ var FORMATS=function(mode){var F=Html5QrcodeSupportedFormats,D1=[F.EAN_13,F.CODE
   return mode==='1d'?D1:mode==='2d'?D2:D2.concat(D1)};
 function qrBox(w,h){var m=camMode();if(m==='1d')return{width:Math.floor(w*.92),height:Math.max(80,Math.floor(Math.min(w,h)*.38))};
   var x=Math.min(w,h);return m==='2d'?{width:Math.floor(x*.72),height:Math.floor(x*.72)}:{width:Math.floor(x*.86),height:Math.floor(x*.6)}}
+function camPh(){var on=$('reader').style.display==='block';$('camPh').classList.toggle('hide',on);$('camPh').classList.toggle('mini',!!$('result').innerHTML);
+  $('camPh').innerHTML=$('result').innerHTML?'<span>📷</span>แตะเพื่อสแกนชิ้นต่อไป':'<span>📷</span>แตะเพื่อเปิดกล้องสแกน<small>หรือใช้เครื่องยิงบาร์โค้ด / ปุ่มด้านล่าง</small>'}
 function startScan(target){
-  S.target=target;$('result').innerHTML='';hide('manual');
-  if(S.qr&&S.paused){try{S.qr.resume();S.paused=false;clearTimeout(S.idle);$('reader').style.display='block';return}catch(e){hardStop()}}
+  S.target=target;$('result').innerHTML='';hide('manual');window.scrollTo(0,0);
+  if(S.qr&&S.paused){try{S.qr.resume();S.paused=false;clearTimeout(S.idle);$('reader').style.display='block';camPh();return}catch(e){hardStop()}}
   if(S.running||S.starting)return;
-  $('reader').style.display='block';show('stopBox');$('camTools').innerHTML='';S.starting=true;
+  $('reader').style.display='block';camPh();show('stopBox');$('camTools').innerHTML='';S.starting=true;
   S.qr=new Html5Qrcode('reader',{formatsToSupport:FORMATS(camMode()),useBarCodeDetectorIfSupported:true,experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});
   var cfg={fps:15,qrbox:qrBox,disableFlip:true,
     videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},advanced:[{focusMode:'continuous'}]}};
@@ -265,7 +308,7 @@ function startScan(target){
 function onCamCode(text){
   if(S.paused)return;
   try{S.qr.pause(true);S.paused=true}catch(e){}
-  $('reader').style.display='none';beep(true);onCode(text);
+  $('reader').style.display='none';beep(true);onCode(text);camPh();
   clearTimeout(S.idle);S.idle=setTimeout(hardStop,120000);     // พักกล้องไว้ 2 นาที ไม่ได้ใช้ต่อจึงปิด
 }
 function camTools(){var h='';S.cap=null;
@@ -275,7 +318,7 @@ function camTools(){var h='';S.cap=null;
   $('camTools').innerHTML=h}
 function toggleTorch(){try{var t=S.cap.torchFeature(),on=!t.value();t.apply(on);$('tTorch').classList.toggle('on',on)}catch(e){}}
 function setZoom(x,b){try{S.cap.zoomFeature().apply(x);[].forEach.call(document.querySelectorAll('.zb'),function(e){e.classList.toggle('on',e===b)})}catch(e){}}
-function hardStop(){clearTimeout(S.idle);$('reader').style.display='none';hide('stopBox');var q=S.qr;S.qr=null;S.paused=false;S.starting=false;
+function hardStop(){clearTimeout(S.idle);$('reader').style.display='none';hide('stopBox');camPh();var q=S.qr;S.qr=null;S.paused=false;S.starting=false;
   if(q&&S.running){q.stop().then(function(){q.clear()}).catch(function(){})}S.running=false}
 function stopScan(){hardStop()}
 function scanFile(inp){
@@ -286,7 +329,7 @@ function scanFile(inp){
 }
 function onCode(text){
   if(S.target==='hn'){$('hn').value=text.trim();S.target='item';toast('HN: '+text.trim(),'#0f7a4f');return}
-  $('result').innerHTML='<div class="card">กำลังตรวจสอบ…</div>';
+  $('result').innerHTML='<div class="card">กำลังตรวจสอบ…</div>';camPh();
   run('lookup',text,S.pin).then(render).catch(function(e){$('result').innerHTML='<div class="alert">'+esc(e.message||e)+'</div>'});
 }
 
@@ -346,9 +389,17 @@ function render(r){
   if(it&&r.daysLeft!=null&&r.daysLeft>=0&&r.daysLeft<=(r.warn||S.near)&&(it.warnWhy||it.warn))h+='<div class="note" style="background:#eaf1fb;color:#24508f;font-weight:700">🔔 '+esc(it.warnWhy||'แจ้งเตือน')+' ก่อนหมดอายุ '+r.warn+' วัน — เหลือ '+r.daysLeft+' วัน</div>';
   if(p.uid&&r.lastAction==='ใช้กับคนไข้')h+='<div class="alert">⚠️ ซองนี้ถูกบันทึกใช้แล้วเมื่อ '+esc(r.lastTime)+(r.lastHN?' (HN '+esc(r.lastHN)+')':'')+'</div>';
   h+='<div class="card '+cls+'"><h3>'+(it?esc(it.name):'รายการใหม่ (ยังไม่มีในระบบ)')+'</h3>';
-  h+='<div class="meta">รหัส: '+esc(p.key)+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+(r.stock&&it?'<br><b style="color:#0f7a4f">คงเหลือตอนนี้ '+r.stock.bal+' '+esc(it.unit||'')+'</b> · รับ '+r.stock.in+' · ใช้ '+r.stock.used:'')+'</div>';
+  h+='<div class="meta">รหัส: '+esc(p.key)+(p.alias?'<br><small style="color:#24508f">🔗 สแกนจากรหัส '+esc(p.alias)+' (ผูกกับรายการนี้แล้ว)</small>':'')+(p.uid?'<br>รหัสซอง: '+esc(p.uid):'')+(p.lot?'<br>Lot: '+esc(p.lot):'')+'<br>EXP: '+expTxt+(r.stock&&it?'<br><b style="color:#0f7a4f">คงเหลือบนชั้น '+r.stock.bal+' '+esc(it.unit||'')+'</b>'+(r.stock.out?' · <b style="color:#6a3fb5">ค้างที่ CSSD '+r.stock.out+'</b>':'')+
+     '<br><small>'+(r.stock.count?'นับ '+r.stock.count+' ได้ '+r.stock.base:'ยังไม่เคยนับ')+' · รับใหม่ +'+r.stock.in+' · คืนจาก CSSD +'+r.stock.back+' · ใช้ −'+r.stock.used+' · ส่ง CSSD −'+r.stock.sent+'</small>':'')+'</div>';
+  // รับเข้า ↔ รับคืน CSSD: ช่วยเลือกให้ถูก ยอดค้าง CSSD จะได้ไม่ค้าง
+  if(it&&r.stock){var o=r.stock.out||0;
+    if(S.action==='รับเข้า'&&o>0)h+='<div class="note" style="background:#efe8fb;color:#4a2a8a"><b>🧺 มีของค้างที่ CSSD '+o+' '+esc(it.unit||'')+'</b> (ส่งเมื่อ '+esc(r.stock.pend[0].date)+')<br>ถ้านี่คือของที่ส่งไปแล้วกลับมา ให้บันทึกเป็น "รับคืน CSSD" ยอดค้างจะได้หักออก<br><button class="btn sm" style="background:#6a3fb5;margin-top:6px" onclick="setAction(\'รับคืน CSSD\')">🔄 เปลี่ยนเป็น รับคืน CSSD</button></div>';
+    if(S.action==='รับคืน CSSD')h+=o>0?'<div class="note" style="background:#efe8fb;color:#4a2a8a">ค้างที่ CSSD <b>'+o+'</b> '+esc(it.unit||'')+' · รับคืนครั้งนี้แล้วจะเหลือค้าง <b id="outLeft">'+Math.max(0,o-1)+'</b></div>'
+      :'<div class="note" style="background:#fff4e0;color:#8a5300">ไม่มียอดค้างที่ CSSD ของรายการนี้ — ถ้าเป็นของใหม่ ให้ใช้ <button class="btn sm" onclick="setAction(\'รับเข้า\')">📥 รับเข้า</button></div>';}
   h+='<div style="margin:6px 0"><span class="badge '+b+'">'+esc(r.status)+'</span> '+(r.lastAction?'<span class="meta">ล่าสุด: '+esc(lab(r.lastAction))+' '+esc(r.lastTime)+'</span>':'')+'</div>';
   if(!it){
+    if(p.kind!=='cssd')h+='<div class="linkbox"><b style="color:#24508f">🔗 ของนี้มีในระบบแล้ว แต่ใช้คนละรหัส?</b><div class="meta" style="color:#24508f">เช่น เคยติด QR ของเราไว้ แล้วมาสแกนบาร์โค้ดบริษัท · ค้นหาชื่อแล้วกด "ผูก" — ครั้งต่อไปสแกนรหัสไหนก็เป็นรายการเดียวกัน ยอดไม่ซ้ำ</div>'+
+      '<input id="lq" placeholder="พิมพ์ชื่อรายการเดิม" oninput="linkList()" style="margin-top:6px"><div class="list" id="llist"></div></div><div class="or">หรือ เพิ่มเป็นรายการใหม่ (ใช้บาร์โค้ดนี้เป็นรหัส)</div>';
     h+='<div class="note">สแกนครั้งแรก กรุณาตั้งชื่อ ระบบจะจำไว้ใช้ครั้งต่อไป</div>';
     h+='<label>ชื่อรายการ</label><input id="nName" placeholder="เช่น Vicryl 4-0 SH-2 plus 75 cm">';
     h+='<div class="row"><div style="flex:1"><label>ประเภท</label><select id="nType">'+S.types.map(function(t){return'<option'+((p.kind==='cssd'?t==='CSSD':t==='เวชภัณฑ์')?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
@@ -367,21 +418,23 @@ function render(r){
   h+='<label>วันหมดอายุ (EXP) '+(r.exp&&p.exp?'— อ่านจากบาร์โค้ด':guess?'— ตั้งต้นจากอายุ '+it.shelf+' วัน ตรวจให้ตรงสติกเกอร์':'ตามที่พิมพ์บนซอง')+' · แก้ได้</label>'+expHTML('exp',pre||guess);
   h+='<div class="row"><div style="flex:1.3"><label>จำนวน'+(it&&it.unit?' ('+esc(it.unit)+')':'')+'</label><div class="row" style="margin:0;gap:4px">'+
      '<button type="button" class="btn gray sm" style="min-width:44px" onclick="stepQty(-1)">−</button>'+
-     '<input id="qty" type="number" inputmode="numeric" value="'+(S.action==='ตรวจนับ'?'':'1')+'" min="'+(S.action==='ตรวจนับ'?'0':'1')+'" placeholder="'+(S.action==='ตรวจนับ'?'นับได้':'')+'" oninput="showDiff()" style="text-align:center;font-size:18px;font-weight:700">'+
+     '<input id="qty" type="number" inputmode="numeric" value="'+(S.action==='ตรวจนับ'?'':'1')+'" min="'+(S.action==='ตรวจนับ'?'0':'1')+'" placeholder="'+(S.action==='ตรวจนับ'?'นับได้':'')+'" oninput="showDiff();outLeft()" style="text-align:center;font-size:18px;font-weight:700">'+
      '<button type="button" class="btn sm" style="min-width:44px" onclick="stepQty(1)">+</button></div></div>';
   h+='<div style="flex:1"><label>หมายเหตุ</label><input id="note" placeholder="(ถ้ามี)"></div></div>';
   if(S.action==='ตรวจนับ'&&r.stock&&it)h+='<div id="diff" style="margin:8px 0;padding:10px;border-radius:10px;text-align:center;font-size:17px;font-weight:800;background:#f1f5f3;color:#6b6b6b">ระบบมี '+r.stock.bal+' '+esc(it.unit||'')+' · ใส่จำนวนที่นับได้</div>';
   if(S.action==='ใช้กับคนไข้'&&!$('hn').value)h+='<div class="note">ยังไม่ได้ใส่ HN คนไข้ (ด้านบน)</div>';
   var label=r.status==='หมดอายุ'&&S.action==='ใช้กับคนไข้'?'บันทึกเป็น "ส่ง CSSD" แทน':'บันทึก: '+lab(S.action);
-  h+='<div class="row"><button class="btn'+(r.status==='หมดอายุ'?' red':'')+'" style="flex:2" onclick="doSave()">'+label+'</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\'">ยกเลิก</button></div></div>';
-  $('result').innerHTML=h;expHint('exp');
+  h+='<div class="row"><button class="btn'+(r.status==='หมดอายุ'?' red':'')+'" style="flex:2" onclick="doSave()">'+label+'</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\';camPh()">ยกเลิก</button></div></div>';
+  $('result').innerHTML=h;expHint('exp');camPh();if(!it&&$('lq'))linkList();
   if(r.status==='หมดอายุ')beep(false);
   var complete=S.action!=='ตรวจนับ'&&it&&r.exp&&r.status!=='หมดอายุ'&&!(p.uid&&r.lastAction==='ใช้กับคนไข้')&&(S.action!=='ใช้กับคนไข้'||$('hn').value);
   if($('auto').checked&&complete)doSave();
 }
 function pickLot(i){var lots=(S.cur.lots||[]).filter(function(l){return l.qty>0});S.pickLot=lots[i];
   [].forEach.call(document.querySelectorAll('#lotp button'),function(b,j){b.classList.toggle('on',j===i)});$('exp').value=dmyOf(lots[i].exp);expHint('exp')}
-function stepQty(d){var q=$('qty'),min=S.action==='ตรวจนับ'?0:1,cur=parseInt(q.value,10);if(isNaN(cur))cur=S.action==='ตรวจนับ'&&S.cur&&S.cur.stock?S.cur.stock.bal-d:min;q.value=Math.max(min,cur+d);showDiff()}
+function outLeft(){var e=$('outLeft');if(!e||!S.cur||!S.cur.stock)return;var n=parseInt($('qty').value,10)||0,o=S.cur.stock.out||0;
+  e.textContent=Math.max(0,o-n);if(n>o)e.insertAdjacentHTML('afterend',' <span style="color:#c62828">(รับมาเกินที่ส่ง '+(n-o)+')</span>')}
+function stepQty(d){var q=$('qty'),min=S.action==='ตรวจนับ'?0:1,cur=parseInt(q.value,10);if(isNaN(cur))cur=S.action==='ตรวจนับ'&&S.cur&&S.cur.stock?S.cur.stock.bal-d:min;q.value=Math.max(min,cur+d);showDiff();outLeft()}
 // ตรวจนับ: เทียบจำนวนที่นับได้กับยอดในระบบ → ตรง / ขาด / เกิน
 function diffOf(){var r=S.cur;if(S.action!=='ตรวจนับ'||!r||!r.stock||!r.item)return null;var v=$('qty').value;if(v==='')return null;var n=parseInt(v,10);if(isNaN(n))return null;return{sys:r.stock.bal,cnt:n,d:n-r.stock.bal,u:r.item.unit||''}}
 function showDiff(){var el=$('diff');if(!el)return;var x=diffOf();
@@ -396,6 +449,7 @@ function doSave(){
   var rec={action:action,raw:p.raw,key:p.key,uid:p.uid||(pl&&pl.uid)||'',lot:p.lot||(pl&&pl.lot)||'',exp:ex||'',qty:$('qty').value,
     hn:action==='ใช้กับคนไข้'?$('hn').value.trim():'',staff:store('staff')||'',note:$('note').value};
   if(!r.item){var n=$('nName').value.trim();if(!n){alert('กรุณาตั้งชื่อรายการ');return}
+    var sm=similar(n)[0];if(sm&&confirm('มีรายการชื่อคล้ายกันอยู่แล้ว:\n"'+sm[1]+'" ('+sm[0]+')\n\nเป็นของชิ้นเดียวกันหรือไม่?\nกด OK = ผูกบาร์โค้ดนี้กับรายการเดิม (ไม่สร้างซ้ำ)\nกด ยกเลิก = เพิ่มเป็นรายการใหม่')){doLink(sm[0]);return}
     rec.newItem={name:n,type:$('nType').value,unit:$('nUnit').value,shelf:$('nShelf')?$('nShelf').value:''}}
   if(action==='ตรวจนับ'){if(rec.qty===''||!(parseInt(rec.qty,10)>=0)){alert('กรุณาใส่จำนวนที่นับได้ (0 ขึ้นไป)');return}
     var df=diffOf();if(df)rec.note=(df.d===0?'ตรงกับระบบ':(df.d<0?'ขาด '+(-df.d):'เกิน '+df.d))+' (ระบบ '+df.sys+' นับได้ '+df.cnt+')'+(rec.note?' · '+rec.note:'')}
@@ -404,12 +458,50 @@ function doSave(){
   if(action==='รับเข้า'&&!rec.exp&&!confirm('ยังไม่ได้ใส่วันหมดอายุ บันทึกต่อหรือไม่?'))return;
   $('result').innerHTML='<div class="card">กำลังบันทึก…</div>';
   run('save',rec,S.pin).then(function(x){
-    beep(true);toast(action==='ตรวจนับ'&&rec.note?'✅ ตรวจนับ: '+x.name+' · '+rec.note.split(' (')[0]:'✅ '+lab(action)+': '+x.name+' · คงเหลือ '+x.stock,'#0f7a4f');
+    beep(true);toast(action==='ตรวจนับ'&&rec.note?'✅ ตรวจนับ: '+x.name+' · '+rec.note.split(' (')[0]:'✅ '+lab(action)+': '+x.name+' · คงเหลือ '+x.stock+(x.out?' · ค้าง CSSD '+x.out:(action==='รับคืน CSSD'?' · รับคืนครบแล้ว':'')),'#0f7a4f');
     if(!r.item)S.items.push([p.key,rec.newItem.name,rec.newItem.type,rec.newItem.unit,rec.newItem.shelf]);
-    $('result').innerHTML='';S.cur=null;
+    $('result').innerHTML='';S.cur=null;camPh();
     if($('auto').checked)setTimeout(function(){startScan('item')},700);
   }).catch(function(e){beep(false);$('result').innerHTML='<div class="alert">บันทึกไม่สำเร็จ: '+esc(e.message||e)+'</div>'});
 }
+
+// ---------- รหัสหลายตัว: ผูกบาร์โค้ดใหม่กับรายการเดิม ----------
+function nrm(x){return String(x||'').toLowerCase().replace(/[\s\-_.,()\/\[\]"'+]+/g,' ').trim()}
+function sim(a,b){var x=nrm(a),y=nrm(b);if(!x||!y)return 0;var N=function(v){return(String(v).match(/\d+(?:\.\d+)?[½¼¾]?/g)||[]).sort().join(',')},nx=N(a),ny=N(b);if(nx&&ny&&nx!==ny)return 0;var cx=x.replace(/ /g,''),cy=y.replace(/ /g,'');if(cx===cy)return 1;
+  if(Math.min(cx.length,cy.length)>=6&&(cx.indexOf(cy)>=0||cy.indexOf(cx)>=0))return .9;
+  var A={},B={},i=0,u=0;x.split(' ').forEach(function(t){A[t]=1});y.split(' ').forEach(function(t){B[t]=1});
+  for(var t in A){u++;if(B[t])i++}for(var t2 in B)if(!A[t2])u++;return u?i/u:0}
+function similar(name){return S.items.map(function(i){return[i[0],i[1],i[2],sim(name,i[1])]}).filter(function(x){return x[3]>=.6}).sort(function(a,b){return b[3]-a[3]}).slice(0,5)}
+function linkList(){var q=($('lq').value||'').toLowerCase();
+  $('llist').innerHTML=q.length<2?'<div class="meta" style="padding:6px">พิมพ์อย่างน้อย 2 ตัวอักษร</div>':S.items.filter(function(i){return(i[1]+' '+i[0]).toLowerCase().indexOf(q)>=0}).slice(0,12)
+   .map(function(i){return'<button onclick="doLink(\''+esc(i[0]).replace(/'/g,"\\'")+'\')"><span>'+esc(i[1])+'<br><small style="color:#888">'+esc(i[0])+' · '+esc(i[2])+'</small></span><em>ผูก</em></button>'}).join('')||'<div class="meta" style="padding:6px">ไม่พบ</div>'}
+function doLink(key){var p=S.cur&&S.cur.p;if(!p)return;var it=S.items.filter(function(i){return i[0]===key})[0];
+  if(!confirm('ผูกรหัส '+p.key+'\nกับ "'+(it?it[1]:key)+'"?\nครั้งต่อไปสแกนรหัสนี้จะเป็นรายการเดิม'))return;
+  $('result').innerHTML='<div class="card">กำลังผูกรหัส…</div>';
+  run('linkAlias',p.key,key,store('staff')||'',S.pin).then(function(x){beep(true);toast('🔗 ผูกแล้ว: '+x.name,'#24508f');onCode(p.raw||p.key)})
+   .catch(function(e){beep(false);$('result').innerHTML='<div class="alert">ผูกไม่สำเร็จ: '+esc(e.message||e)+'</div>'})}
+
+// ---------- ของใหม่ไม่มีบาร์โค้ด: ระบบออกรหัส TRIA-S… ----------
+function openNewItem(){var q=$('q').value.trim();hide('manual');
+  $('mbox').innerHTML='<h3>➕ ของใหม่ (ไม่มีบาร์โค้ด)</h3><div class="meta">ระบบจะออกรหัสให้อัตโนมัติ และส่งเข้าคิวพิมพ์ฉลาก '+(S.copies||2)+' ดวง</div>'+
+    '<label>ชื่อรายการ</label><input id="xName" value="'+esc(q)+'" placeholder="เช่น Nylon 5-0 ไหมเย็บ">'+
+    '<div class="row"><div style="flex:1"><label>ประเภท</label><select id="xType" onchange="$(\'xShelfB\').classList.toggle(\'hide\',this.value!==\'CSSD\')">'+S.types.map(function(t){return'<option'+(t==='เวชภัณฑ์'?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>'+
+    '<div style="flex:1"><label>หน่วย</label><input id="xUnit" placeholder="ซอง / ชิ้น / กล่อง"></div></div>'+
+    '<div id="xShelfB" class="hide"><label>อายุปลอดเชื้อ (วัน)</label><input id="xShelf" type="number" inputmode="numeric"></div>'+
+    '<div id="xMsg"></div><div class="row"><button class="btn" style="flex:2" onclick="saveNewItem()">ออกรหัส</button><button class="btn gray" style="flex:1" onclick="closeModal()">ยกเลิก</button></div>';
+  show('modal');setTimeout(function(){$('xName').focus()},100)}
+function saveNewItem(force){var ni={name:$('xName').value.trim(),type:$('xType').value,unit:$('xUnit').value.trim(),shelf:$('xShelf').value,force:!!force};
+  if(!ni.name){alert('กรุณาใส่ชื่อรายการ');return}
+  $('xMsg').innerHTML='<div class="meta">กำลังบันทึก…</div>';
+  run('addNewItem',ni,store('staff')||'',S.pin).then(function(x){
+    if(x.similar){$('xMsg').innerHTML='<div class="note"><b>พบรายการชื่อคล้ายกัน — ใช่ของชิ้นนี้หรือไม่?</b><div class="list" style="margin-top:6px">'+x.similar.map(function(i){return'<button onclick="closeModal();pick(\''+esc(i.key).replace(/'/g,"\\'")+'\')">'+esc(i.name)+'<br><small style="color:#888">'+esc(i.key)+' · '+esc(i.type)+' — กดเพื่อใช้รายการนี้</small></button>'}).join('')+
+      '</div><button class="btn sm" style="margin-top:8px;width:100%" onclick="saveNewItem(true)">ไม่ใช่ เพิ่มเป็นรายการใหม่</button></div>';return}
+    S.items.push([x.key,x.name,x.type,x.unit,x.shelf]);beep(true);
+    $('mbox').innerHTML='<h3>✅ ออกรหัสแล้ว</h3><div class="qrnew">'+qrSvg(x.key)+'<div><b>'+esc(x.key)+'</b>'+esc(x.name)+'<div class="meta">'+esc(x.type)+(x.unit?' · '+esc(x.unit):'')+'</div></div></div>'+
+      '<div class="note">🖨️ เข้าคิว <b>รอพิมพ์ฉลาก '+x.copies+' ดวง</b> แล้ว — ผู้ดูแลพิมพ์จากหน้าแอดมิน แล้วติดที่ซอง/ชั้นวาง<br>ระหว่างรอฉลาก: กด ⌨️ เลือกรายการ แล้วค้นชื่อนี้ได้เลย · ติดฉลากแล้วสแกน QR นี้ได้ตามปกติ</div>'+
+      '<button class="btn" style="width:100%" onclick="closeModal();S.target=\'item\';onCode(\''+esc(x.key)+'\')">ทำต่อ: '+icon(S.action)+' '+lab(S.action)+'</button>'})
+  .catch(function(e){$('xMsg').innerHTML='<div class="alert">'+esc(e.message||e)+'</div>'})}
+function qrSvg(t){try{var q=qrcode(0,'H');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return''}}
 
 // ---------- เลือกรายการเอง ----------
 function openManual(){stopScan();show('manual');$('q').value='';filterList();$('q').focus()}
@@ -464,23 +556,28 @@ function saveWarn(){var x=S.wItem,d=$('wdays').value.trim(),w=$('wwhy').value.tr
 function toggleLots(i){var el=$('lots-'+i);if(el)el.classList.toggle('hide')}
 var STK=[],SF='act',COLL=window.Intl&&Intl.Collator?new Intl.Collator(['en','th'],{numeric:true,sensitivity:'base'}):null;
 function byName(a,b){return COLL?COLL.compare(String(a.name).trim(),String(b.name).trim()):String(a.name).localeCompare(String(b.name))}
-function stockFilter(f){SF=f;['act','low','over','all'].forEach(function(x){$('f-'+x).classList.toggle('on',x===f)});drawStock()}
+function stockFilter(f){SF=f;['act','low','over','cssd','nc','all'].forEach(function(x){$('f-'+x).classList.toggle('on',x===f)});drawStock()}
 function loadStock(){$('stockList').textContent='กำลังโหลด…';run('getStock',S.pin).then(function(L){STK=L.slice().sort(byName);drawStock()}).catch(function(e){$('stockList').textContent=e.message||e})}
 function drawStock(){var q=($('sq').value||'').toLowerCase(),ty=$('stype').value;
   var L=STK.filter(function(x){return(!q||(x.name+' '+x.key).toLowerCase().indexOf(q)>=0)&&(!ty||x.type===ty)&&
-    (SF==='all'||(SF==='low'?x.low:SF==='over'?x.over:(x.in||x.used||x.ret)))});
-  var tin=0,tuse=0,tlow=0,tover=0;STK.forEach(function(x){tin+=x.in;tuse+=x.used;if(x.low)tlow++;if(x.over)tover++});
-  var h='<div class="sum" style="grid-template-columns:repeat(4,1fr)"><div><b>'+tin+'</b>รับเข้ารวม</div><div><b>'+tuse+'</b>ใช้รวม</div><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ถึงขั้นต่ำ</div><div><b style="color:'+(tover?'#c25e00':'inherit')+'">'+tover+'</b>เกินสูงสุด</div></div>';
+    (SF==='all'||(SF==='low'?x.low:SF==='over'?x.over:SF==='cssd'?x.out>0:SF==='nc'?!x.counted:(x.count||x.in||x.back||x.used||x.ret||x.out)))});
+  var tlow=0,tover=0,tout=0,tnc=0;STK.forEach(function(x){if(x.low)tlow++;if(x.over)tover++;if(x.out)tout++;if(!x.counted)tnc++});
+  var h='<div class="sum" style="grid-template-columns:repeat(4,1fr)"><div><b style="color:'+(tlow?'#c62828':'inherit')+'">'+tlow+'</b>ถึงขั้นต่ำ</div><div><b style="color:'+(tover?'#c25e00':'inherit')+'">'+tover+'</b>เกินสูงสุด</div><div><b style="color:'+(tout?'#6a3fb5':'inherit')+'">'+tout+'</b>ค้าง CSSD</div><div><b>'+tnc+'</b>ยังไม่นับเดือนนี้</div></div>'+
+    '<div class="meta" style="font-size:12px;margin:-4px 0 6px">คงเหลือ = ยอดนับล่าสุด + รับใหม่ + รับคืน CSSD − ใช้ − ส่ง CSSD (นับใหม่ทุกวันที่ 1)</div>';
   h+=L.length?L.map(function(x){var i=STK.indexOf(x),lots=(x.lots||[]);
     var mm=(x.min?'Min '+x.min:'')+(x.min&&x.max?' · ':'')+(x.max?'Max '+x.max:''),W=x.warn||S.near,due=x.nearExp&&x.nearDays!==null&&x.nearDays<=W;
-    return'<div class="stk'+(x.low?' low':'')+(x.over?' over':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap;cursor:pointer" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+
-      (x.low?'<span class="tag r">ถึงขั้นต่ำ</span>':'')+(x.over?'<span class="tag o">เกินสูงสุด</span>':'')+'</b><small>'+esc(x.type)+(mm?' · '+mm:'')+'</small>'+
+    var late=(x.pend||[]).some(function(p){return p.days>=2});
+    return'<div class="stk'+(x.low?' low':'')+(x.over?' over':'')+(x.out&&!x.low&&!x.over?' cssd':'')+(x.bal<0?' neg':'')+'" style="flex-wrap:wrap;cursor:pointer" onclick="toggleLots('+i+')"><div class="n"><b>'+esc(x.name)+
+      (x.low?'<span class="tag r">ถึงขั้นต่ำ</span>':'')+(x.over?'<span class="tag o">เกินสูงสุด</span>':'')+(x.out?'<span class="tag p">ค้าง CSSD '+x.out+'</span>':'')+'</b><small>'+esc(x.type)+(mm?' · '+mm:'')+'</small>'+
       (x.nearExp?'<small style="display:block;color:'+dayCol(x.nearDays)+';font-weight:700">EXP ใกล้สุด '+d2(x.nearExp)+' ('+dayTxt(x.nearDays)+') '+(due?lvTag(x.nearDays):'')+(lots.length>1?' · แตะดู '+lots.length+' Lot':'')+'</small>':(x.bal>0?'<small style="display:block">ไม่ระบุ EXP · แตะเพื่อดู</small>':''))+
+      (x.out?'<small style="display:block;color:'+(late?'#c62828':'#6a3fb5')+';font-weight:700">🧺 ส่ง CSSD แล้วยังไม่รับคืน '+x.out+' '+esc(x.unit||'')+' · ส่งเมื่อ '+esc(x.pend[0].date)+(late?' (เกิน '+x.pend[0].days+' วัน)':'')+'</small>':'')+
+      '<small style="display:block;color:#777">'+(x.count?'นับ '+esc(x.count)+' = '+x.base:'ยังไม่เคยนับ')+(x.counted?'':' · <b style="color:#b26a00">ยังไม่นับเดือนนี้</b>')+'</small>'+
       (x.warn?'<small style="display:block;color:#5b7fb8;font-weight:700">🔔 เตือนก่อน '+x.warn+' วัน'+(x.warnWhy?' · '+esc(x.warnWhy):'')+'</small>':'')+'</div>'+
-    '<div class="nums">รับ '+x.in+'<br>ใช้ '+x.used+(x.ret?'<br>ส่ง CSSD '+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+
-    ('<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+lots.map(function(l,j){return'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><span style="white-space:nowrap"><b style="margin-right:8px">'+l.qty+'</b><button class="btn gray sm" style="padding:5px 9px;font-size:12px" onclick="event.stopPropagation();openLotEdit(lotObj('+i+','+j+'),\'stock\')">✏️ EXP</button></span></div>'}).join('')+
+    '<div class="nums">'+(x.count?'นับ '+x.base+'<br>':'')+(x.in?'รับ +'+x.in+'<br>':'')+(x.back?'คืน +'+x.back+'<br>':'')+(x.used?'ใช้ −'+x.used+'<br>':'')+(x.ret?'ส่ง −'+x.ret:'')+'</div><div class="bal">'+x.bal+'<small>'+esc(x.unit||'เหลือ')+'</small></div>'+
+    ('<div id="lots-'+i+'" class="hide" style="flex-basis:100%;border-top:1px dashed #cfe6d9;margin-top:6px;padding-top:6px;font-size:13px">'+
+      ((x.pend||[]).length?'<div style="color:#6a3fb5;font-weight:700;margin-bottom:4px">ใบส่ง CSSD ที่ยังไม่ได้คืน</div>'+x.pend.map(function(p){return'<div style="display:flex;justify-content:space-between;padding:2px 0;color:'+(p.days>=2?'#c62828':'#4a2a8a')+'"><span>ส่ง '+esc(p.date)+(p.by?' · '+esc(p.by):'')+'</span><b>ค้าง '+p.qty+'</b></div>'}).join('')+'<div style="border-top:1px dashed #ddd;margin:6px 0"></div>':'')+lots.map(function(l,j){return'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0"><span>'+(l.exp?d2(l.exp):'ไม่ระบุ EXP')+' <span style="color:'+dayCol(l.days)+'">'+dayTxt(l.days)+'</span><br><small style="color:#888">'+esc(l.ref)+'</small></span><span style="white-space:nowrap"><b style="margin-right:8px">'+l.qty+'</b><button class="btn gray sm" style="padding:5px 9px;font-size:12px" onclick="event.stopPropagation();openLotEdit(lotObj('+i+','+j+'),\'stock\')">✏️ EXP</button></span></div>'}).join('')+
       '<button class="btn sm" style="width:100%;margin-top:6px;background:#5b7fb8" onclick="event.stopPropagation();openWarn('+i+')">🔔 ตั้งแจ้งเตือนก่อนหมดอายุ ('+(x.warn?x.warn+' วัน':'ค่าเริ่มต้น '+S.near+' วัน')+')</button></div>')+'</div>'}).join('')
-   :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการที่ถึงขั้นต่ำ 👍':SF==='over'?'ไม่มีรายการที่เกินสูงสุด 👍':'ไม่พบรายการ')+'</div>';
+   :'<div class="meta" style="padding:10px">'+(SF==='act'?'ยังไม่มีการรับเข้าหรือใช้ — กด "ทั้งหมด" เพื่อดูทุกรายการ':SF==='low'?'ไม่มีรายการที่ถึงขั้นต่ำ 👍':SF==='over'?'ไม่มีรายการที่เกินสูงสุด 👍':SF==='cssd'?'ไม่มีของค้างที่ CSSD — รับคืนครบแล้ว 👍':SF==='nc'?'นับครบทุกรายการแล้วเดือนนี้ 👍':'ไม่พบรายการ')+'</div>';
   $('stockList').innerHTML=h}
 function lotObj(i,j){var x=STK[i],l=x.lots[j];return{key:x.key,name:x.name,uid:l.uid,lot:l.lot,exp:l.exp,qty:l.qty}}
 // แก้ EXP ทั้ง Lot (ทุกบันทึกของซอง / Lot นั้น)
@@ -497,7 +594,7 @@ function saveLotEdit(){var e=S.lotEd,l=e.l,nw=expRead('lexp');if(nw===null){aler
 function closeModal(){hide('modal');$('mbox').innerHTML=''}
 // ---------- แท็บล่าสุด: แยกตามวัน + เลือกประเภท ----------
 var LOG=[],LA='all',DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-var ACTS=[['รับเข้า','a-in'],['ใช้กับคนไข้','a-use'],['ตรวจนับ','a-cnt'],['ส่งคืน','a-cssd']];
+var ACTS=[['รับเข้า','a-in'],['รับคืน CSSD','a-back'],['ใช้กับคนไข้','a-use'],['ส่งคืน','a-cssd'],['ตรวจนับ','a-cnt']];
 function aCls(a){var x=ACTS.filter(function(k){return k[0]===a})[0];return x?x[1]:'a-oth'}
 function pad(n){return(n<10?'0':'')+n}
 // แยก "วันที่ เวลา" ที่มาจากชีต (รองรับ 4/12/2026 14:30 · 04/12 14:30 · 2026-12-04 14:30)
