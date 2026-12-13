@@ -141,10 +141,72 @@
   .newbtn{width:100%;margin-top:8px;padding:12px;border-radius:10px;border:2px dashed #0f7a4f;background:#f3fbf6;color:#0f7a4f;font:inherit;font-weight:700}
   .qrnew{display:flex;gap:12px;align-items:center;background:#f6fbf8;border:1px solid #cfe6d9;border-radius:12px;padding:10px;margin:10px 0}
   .qrnew svg{width:110px;height:110px;flex:none}.qrnew b{font-size:20px;color:var(--brown);display:block}
+
+  /* ===== แอดมิน (เห็นเฉพาะเครื่องที่ใส่รหัสแอดมิน) ===== */
+  .adm .nb{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;margin-left:3px}
+  .adm .row{display:flex;gap:8px;align-items:center;margin:8px 0}.adm .row>*{flex:1}
+  .adm .btn{padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:700;color:#fff;background:var(--g);cursor:pointer}
+  .adm .btn.gray{background:#9e9e9e}.adm .btn.red{background:var(--bad)}.adm .btn.blue{background:var(--blue)}.adm .btn.sm{padding:6px 10px;font-size:13px}
+  .adm .btn.line{background:#fff;color:var(--g);border:2px solid var(--g)}
+  .adm .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .adm .chips button{padding:6px 12px;border-radius:16px;border:1px solid #b9d9c7;background:#fff;font:inherit;font-size:13px;color:#245a40;cursor:pointer}
+  .adm .chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+  .adm .it{background:#fff;border-radius:10px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;cursor:pointer}
+  .adm .it .n{flex:1;min-width:0}.adm .it .n b{display:block}.adm .it .n small{color:var(--mute)}
+  .adm .it .bal{text-align:center;min-width:54px;font-size:18px;font-weight:800;color:var(--g)}.adm .it .bal small{display:block;font-size:10px;color:var(--mute);font-weight:600}
+  .adm .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:4px;background:#e3edf9;color:var(--blue)}
+  .adm .tag.t{background:var(--be);color:var(--g)}.adm .tag.s{background:#f3e8ff;color:#6a3fb5}
+  .adm .banner{background:#fff4d6;border:2px solid #e0a800;border-radius:12px;padding:10px 12px;margin:8px 0;color:#7a5600;font-weight:700;cursor:pointer}
+  .adm .meta{font-size:13px;color:var(--mute);line-height:1.6}
+  .adm .note{background:#fff8e1;padding:10px;border-radius:8px;font-size:13px;margin:8px 0;line-height:1.6}
+  .adm .card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin:10px 0}
+  .adm .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.adm .pair>div{background:#f6fbf8;border-radius:8px;padding:8px;font-size:13px}
+  .adm .pair b{display:block;font-size:14px}
+  .adm .codes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .adm .codes span{background:#e3edf9;color:var(--blue);border-radius:14px;padding:4px 6px 4px 10px;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+  .adm .codes span.main{background:var(--g);color:#fff;padding-right:10px}
+  .adm .codes button{border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:10px;width:20px;height:20px;cursor:pointer;line-height:1}
+  .adm .list{max-height:260px;overflow:auto;border:1px solid #eee;border-radius:8px;margin-top:6px}
+  .adm .list button{display:block;width:100%;text-align:left;padding:9px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit;cursor:pointer}
+  .adm .list button:hover{background:#f3fbf6}
+  .adm .q{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:8px 10px;margin:5px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .adm .q .n{flex:1;min-width:0}.adm .q input[type=checkbox]{width:20px;height:20px}.adm .q input[type=number]{width:64px;text-align:center}
+  .adm .fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+  .adm .fmt button{padding:12px 6px;border-radius:12px;border:2px solid #d5e9de;background:#fff;font:inherit;font-weight:700;color:#245a40;cursor:pointer}
+  .adm .fmt button.on{border-color:var(--g);background:var(--be);color:var(--g)}.adm .fmt small{display:block;font-weight:500;color:var(--mute)}
+  .adm .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;max-width:260px;margin:6px 0}
+  .adm .slots i{height:16px;border-radius:3px;border:1px solid #cfd8d3;background:#fff;cursor:pointer;font-style:normal;font-size:9px;text-align:center;color:#999}
+  .adm .slots i.u{background:repeating-linear-gradient(45deg,#ddd 0 3px,#f4f4f4 3px 6px)}.adm .slots i.p{background:var(--g);border-color:var(--g);color:#fff}
+  .adm .tabs2{display:flex;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .adm .tabs2 button{flex:1;padding:11px 4px;border:0;background:#fff;font:inherit;font-size:14px;color:var(--mute)}
+  .adm .tabs2 button.on{color:#0f7a4f;font-weight:700;border-bottom:3px solid #0f7a4f}
+  .adm{--g:#0f7a4f;--be:#e7f5ee;--blue:#24508f}
+  #n-admin{color:#123b2a}
+  .adm .card{border-left:0}
+  /* ===== ฉลากสำหรับพิมพ์ ===== */
+  #printArea{display:none}
+  .lp{break-after:page;page-break-after:always;overflow:hidden;display:flex;align-items:center;font-family:"Sarabun","Noto Sans Thai",Tahoma,sans-serif;color:#000}
+  .lp.l6{width:60mm;height:25mm;padding:1.5mm 2mm;gap:2mm}
+  .lp.l6 .qr{width:21mm;height:21mm;flex:none}.lp.l6 .qr svg{width:21mm;height:21mm;display:block}
+  .lp.l6 .n{font-size:8pt;line-height:1.12;font-weight:400}.lp.l6 .u{font-size:6pt;margin-top:.4mm}.lp.l6 .c{font-size:7.5pt;margin-top:.7mm;letter-spacing:.2px}.lp.l6 .b{font-size:5.5pt;margin-top:.4mm}
+  .a4{width:210mm;height:297mm;padding:8.8mm 0 0 4.65mm;break-after:page;page-break-after:always;display:grid;grid-template-columns:repeat(4,48.3mm);grid-auto-rows:25.4mm;column-gap:2.5mm}
+  .a4 .s{border:.25mm dashed #bbb;border-radius:2.5mm;display:flex;align-items:center;gap:1.2mm;padding:1mm 1.3mm;overflow:hidden;color:#000}
+  .a4 .s.e{border-color:transparent}.a4 .s.ha,.lp.ha{outline:.6mm solid #000;outline-offset:-.6mm}
+  .a4 .qr{flex:none;width:19mm;height:19mm}.a4 .qr svg{width:19mm;height:19mm;display:block}
+  .a4 .n{font-size:6.6pt;line-height:1.1}.a4 .u{font-size:5pt;margin-top:.3mm}.a4 .c{font-size:5.8pt;margin-top:.5mm}.a4 .b{font-size:4.6pt;margin-top:.2mm}
+  .btn.cam{flex:0 0 auto;padding:8px 11px;font-size:18px}
+  @media(max-width:520px){main{padding:8px}.it{padding:9px 10px}.row{gap:6px}.modal .box{padding:14px 12px 26px}.tabs button{font-size:14px}}
+  @media print{
+    body{background:#fff}
+    body>*:not(#printArea){display:none!important}
+    #printArea{display:block}
+  }
+
 </style>
+<style id="pageSize"></style>
 </head>
 <body>
-<header><b>TRIA · สแกนเวชภัณฑ์</b><button class="chip" id="who" onclick="askName()">ผู้สแกน: -</button></header>
+<header><b>TRIA · สแกนเวชภัณฑ์</b><button class="chip" id="who" onclick="askName()">ผู้สแกน: -</button><button class="chip" id="lockBtn" onclick="adminBtn()" title="แอดมิน">🔒</button></header>
 
 <main>
 <!-- ===== แท็บสแกน ===== -->
@@ -219,6 +281,45 @@
   <div class="lg-chips" id="lgAct"></div>
   <div id="logList" class="meta">กำลังโหลด…</div>
 </section>
+<!-- ===== แท็บแอดมิน (เฉพาะเครื่องที่เข้ารหัสแอดมิน) ===== -->
+<section id="tab-admin" class="hide adm">
+  <div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">⚙️ แอดมิน · รายการเวชภัณฑ์</h3><button class="btn gray sm" style="flex:0 0 auto" onclick="adminLogout()">ออกจากแอดมิน</button></div>
+<div class="tabs2">
+  <button id="t-items" class="on" onclick="atab('items')">รายการ</button>
+  <button id="t-dup" onclick="atab('dup')">รายการซ้ำ<span id="nbDup"></span></button>
+  <button id="t-print" onclick="atab('print')">พิมพ์ฉลาก<span id="nbQ"></span></button>
+</div>
+  <div id="p-items">
+    <div id="dupBanner"></div>
+    <div class="row"><input id="asq" placeholder="ค้นหาชื่อ หรือรหัส" oninput="drawItems()"><button class="btn line cam" onclick="photo('asq')" title="ถ่ายรูปบาร์โค้ด">📸</button><button class="btn" style="flex:0 0 auto" onclick="openAdd()">➕ เพิ่ม</button></div>
+    <div class="chips" id="tchips"></div>
+    <div id="items" class="meta">กำลังโหลด…</div>
+  </div>
+  <div id="p-dup" class="hide">
+    <div class="note">ระบบจับคู่รายการที่<b>ชื่อคล้ายกัน</b> (เช่น ติด QR ของเราไว้ แล้วภายหลังสแกนบาร์โค้ดบริษัทเป็นรายการใหม่) · กด <b>รวม</b> = ประวัติสแกนและยอดสต๊อกย้ายไปรายการหลัก และรหัสของอีกรายการกลายเป็น "รหัสเพิ่ม" สแกนได้ต่อตามปกติ<br>หลังรวม แนะนำนับสต๊อกรายการนั้นใหม่ 1 ครั้ง</div>
+    <div id="dups"></div>
+  </div>
+  <div id="p-print" class="hide">
+    <div class="card">
+      <b>1. เลือกรายการที่จะพิมพ์</b>
+      <div class="meta">คิวรอพิมพ์ = ของใหม่ที่ระบบออกรหัสให้ · เพิ่มรายการอื่นได้จากช่องค้นหา</div>
+      <div id="qlist"></div>
+      <input id="pq" placeholder="➕ ค้นหารายการอื่นเพื่อพิมพ์เพิ่ม" oninput="pqList()" style="margin-top:6px"><div class="list hide" id="pqres"></div>
+    </div>
+    <div class="card">
+      <b>2. ขนาดฉลาก</b>
+      <div class="fmt"><button id="f-l6" class="on" onclick="setFmt('l6')">🏷️ 6 × 2.5 ซม.<small>เครื่องพิมพ์ฉลาก ทีละดวง</small></button><button id="f-a4" onclick="setFmt('a4')">📄 A4 44 ดวง<small>4 × 11 · 48.3 × 25.4 มม.</small></button></div>
+      <div id="a4opt" class="hide">
+        <label>เริ่มพิมพ์ที่ดวงที่ (ใช้แผ่นเดิมที่เหลือต่อ) — แตะช่องในภาพ</label>
+        <div class="row" style="justify-content:flex-start"><input id="start" type="number" min="1" max="44" value="1" style="width:80px;flex:none" oninput="sum()"><span class="meta">ช่องลายเทา = ลอกใช้ไปแล้ว · สีเขียว = จะพิมพ์</span></div>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="meta" id="psum"></div>
+      <div class="note">ตอนสั่งพิมพ์: เลือกเครื่องพิมพ์ · ขนาดกระดาษให้ตรง (6×2.5 ซม. หรือ A4) · <b>Scale 100% / Actual size</b> (ห้าม Fit) · ปิด Headers and footers · Margins = None</div>
+      <button class="btn" style="width:100%;font-size:17px" onclick="doPrint()">🖨️ พิมพ์ฉลาก</button>
+    </div>
+  </div>
+</section>
 </main>
 
 <nav>
@@ -226,7 +327,10 @@
   <button id="n-stock" onclick="tab('stock')">สต๊อก</button>
   <button id="n-exp" onclick="tab('exp')">วันหมดอายุ<span id="nbExp"></span></button>
   <button id="n-log" onclick="tab('log')">ล่าสุด</button>
+  <button id="n-admin" class="hide" onclick="tab('admin')">⚙️ แอดมิน</button>
 </nav>
+<div id="printArea"></div>
+<input type="file" id="pfile" accept="image/*" capture="environment" class="hide" onchange="photoRead(this)"><div id="pread" class="hide"></div>
 <div id="toast"></div>
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
 <div id="calm" class="modal hide" style="z-index:30" onclick="if(event.target===this)calClose()"><div class="box cal" id="cbox"></div></div>
@@ -591,7 +695,7 @@ function saveLotEdit(){var e=S.lotEd,l=e.l,nw=expRead('lexp');if(nw===null){aler
   $('mbox').insertAdjacentHTML('beforeend','<div class="meta" id="msaving">กำลังบันทึก…</div>');
   run('editLotExp',l.key,l.uid||'',l.lot||'',l.exp||'',nw,store('staff')||'',S.pin).then(function(r){closeModal();toast('✅ แก้ EXP แล้ว ('+r.rows+' บันทึก)','#0f7a4f');e.from==='exp'?loadExp():loadStock()})
    .catch(function(x){var m=$('msaving');if(m)m.remove();alert('แก้ไม่สำเร็จ: '+(x.message||x))})}
-function closeModal(){hide('modal');$('mbox').innerHTML=''}
+function closeModal(){hide('modal');$('mbox').innerHTML='';$('mbox').classList.remove('adm')}
 // ---------- แท็บล่าสุด: แยกตามวัน + เลือกประเภท ----------
 var LOG=[],LA='all',DOW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var ACTS=[['รับเข้า','a-in'],['รับคืน CSSD','a-back'],['ใช้กับคนไข้','a-use'],['ส่งคืน','a-cssd'],['ตรวจนับ','a-cnt']];
@@ -656,14 +760,140 @@ function drawLog(){
         '<div class="sub"><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span>'+(r.by?'<span style="white-space:nowrap">โดย '+esc(r.by)+'</span>':'')+(r.hn?'<br>HN '+esc(r.hn):'')+(r.nt?'<br><span style="color:'+(/^ขาด/.test(r.nt)?'#c62828':/^เกิน/.test(r.nt)?'#b26a00':/^ตรงกับระบบ/.test(r.nt)?'#0b5d3b':'#6b6b6b')+';font-weight:'+(/^(ขาด|เกิน|ตรง)/.test(r.nt)?'700':'400')+'">'+esc(r.nt)+'</span>':'')+(r.exp?'<br>EXP '+d2(r.exp):'')+(r.st&&r.st!=='ไม่ทราบวันหมดอายุ'&&r.st!=='ปกติ'&&live(r)?' · '+esc(r.st):'')+(r.aud?'<br><small style="color:#8a8a8a">'+esc(r.aud)+'</small>':'')+(ok?'<br><span class="pen">✏️ แตะเพื่อแก้ไข</span>':'')+'</div></div>'+
         '<div class="lg-q">'+(r.act==='ตรวจนับ'?'<small style="font-size:11px;font-weight:600;color:#6b6b6b">นับได้</small> '+r.qty:'×'+r.qty)+'</div></div>'}).join('')+'</div>'}).join('')}
 
+// ===================== แอดมิน =====================
+var D={items:[],types:[],dupes:[],queue:[]},TY='',PSEL={},FMT='l6';
+function js(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
+function fail(e){var m=String(e&&e.message||e);toast(m,'#c62828');if(/หมดอายุ|ไม่มีสิทธิ์/.test(m))adminLogout(true)}
+function openModal(h){$('mbox').innerHTML=h;$('mbox').classList.add('adm');$('modal').classList.remove('hide')}
+function byKey(k){return D.items.filter(function(i){return i.key===k})[0]}
+function aSet(d){D=d;
+  var hid=hidden();D.dupes=d.dupes.filter(function(x){return!hid[x.a+'|'+x.b]});
+  $('nbDup').innerHTML=D.dupes.length?'<span class="nb">'+D.dupes.length+'</span>':'';
+  $('nbQ').innerHTML=D.queue.length?'<span class="nb">'+D.queue.length+'</span>':'';
+  D.queue.forEach(function(q){if(!PSEL['q'+q.row])PSEL['q'+q.row]={key:q.key,copies:q.copies,on:true,row:q.row}});
+  Object.keys(PSEL).forEach(function(k){if(k[0]==='q'&&!D.queue.some(function(q){return'q'+q.row===k}))delete PSEL[k]});
+  drawChips();drawItems();drawDups();drawQueue()}
+function admInit(){arun('adminInit').then(aSet).catch(function(e){$('items').innerHTML='<div class="note">'+esc(e.message||e)+'</div>';fail(e)})}
+function atab(t){['items','dup','print'].forEach(function(x){$('p-'+x).classList.toggle('hide',x!==t);$('t-'+x).classList.toggle('on',x===t)})}
+
+// ---------- รายการทั้งหมด ----------
+function drawChips(){$('tchips').innerHTML=[''].concat(D.types).map(function(t){var n=D.items.filter(function(i){return!t||i.type===t}).length;
+  return'<button class="'+(TY===t?'on':'')+'" onclick="TY=\''+js(t)+'\';drawChips();drawItems()">'+(t||'ทั้งหมด')+' '+n+'</button>'}).join('')}
+function drawItems(){var q=$('asq').value.trim().toLowerCase();
+  $('dupBanner').innerHTML=D.dupes.length?'<div class="banner" onclick="atab(\'dup\')">⚠️ พบรายการที่อาจซ้ำกัน '+D.dupes.length+' คู่ — แตะเพื่อตรวจและรวม</div>':'';
+  var L=D.items.filter(function(i){return(!TY||i.type===TY)&&(!q||(i.name+' '+i.key+' '+i.codes.join(' ')).toLowerCase().indexOf(q)>=0)})
+    .sort(function(a,b){return a.name.localeCompare(b.name,'th')});
+  $('items').innerHTML=L.length?L.map(function(i){return'<div class="it" onclick="aEdit(\''+js(i.key)+'\')"><div class="n"><b>'+esc(i.name)+'</b><small>'+esc(i.key)+
+    (i.codes.length?' <span class="tag">+'+i.codes.length+' รหัส</span>':'')+' <span class="tag t">'+esc(i.type||'ไม่ระบุประเภท')+'</span>'+(i.unit?' · '+esc(i.unit):'')+
+    (i.min||i.max?' · Min '+esc(i.min||'-')+' / Max '+esc(i.max||'-'):'')+'</small></div><div class="bal">'+i.bal+'<small>คงเหลือ</small></div></div>'}).join('')
+    :'<div class="meta">ไม่พบรายการ</div>'}
+function fields(i){i=i||{};return'<label>ชื่อรายการ</label><input id="eName" value="'+esc(i.name)+'">'+
+  '<div class="row"><div><label>ประเภท</label><select id="eType">'+(i.type&&D.types.indexOf(i.type)<0?[i.type]:[]).concat(D.types).map(function(t){return'<option'+(t===i.type?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></div>'+
+  '<div><label>หน่วย</label><input id="eUnit" value="'+esc(i.unit)+'" placeholder="ซอง / ชิ้น"></div></div>'+
+  '<div class="row"><div><label>สต๊อกขั้นต่ำ (Min)</label><input id="eMin" type="number" min="0" value="'+esc(i.min)+'"></div><div><label>สต๊อกสูงสุด (Max)</label><input id="eMax" type="number" min="0" value="'+esc(i.max)+'"></div></div>'+
+  '<div class="row"><div><label>อายุปลอดเชื้อ (วัน)</label><input id="eShelf" type="number" min="0" value="'+esc(i.shelf)+'"></div><div><label>เตือนก่อนหมดอายุ (วัน)</label><input id="eWarn" type="number" min="0" value="'+esc(i.warn)+'"></div></div>'+
+  '<label>เหตุผลแจ้งเตือน</label><input id="eWhy" value="'+esc(i.warnWhy)+'" placeholder="เช่น แลกคืนบริษัท">'}
+function readF(){return{name:$('eName').value,type:$('eType').value,unit:$('eUnit').value,min:$('eMin').value,max:$('eMax').value,shelf:$('eShelf').value,warn:$('eWarn').value,warnWhy:$('eWhy').value}}
+function aEdit(k){var i=byKey(k);if(!i)return;
+  openModal('<h3>แก้ไขรายการ</h3><label>รหัสที่สแกนได้ (สแกนรหัสไหนก็เป็นรายการนี้)</label><div class="codes"><span class="main">'+esc(i.key)+' · หลัก</span>'+
+    i.codes.map(function(c){return'<span>'+esc(c)+'<button title="ลบรหัสนี้" onclick="rmCode(\''+js(c)+'\',\''+js(k)+'\')">✕</button></span>'}).join('')+'</div>'+
+    '<div class="row"><input id="nc" placeholder="เพิ่มรหัส: พิมพ์ หรือกด 📸"><button class="btn line cam" onclick="photo(\'nc\')">📸</button><button class="btn blue" style="flex:0 0 auto" onclick="addCode(\''+js(k)+'\')">+ เพิ่มรหัส</button></div>'+
+    fields(i)+'<div class="row"><button class="btn" style="flex:2" onclick="aSaveEdit(\''+js(k)+'\')">บันทึก</button><button class="btn gray" onclick="closeModal()">ปิด</button></div>'+
+    '<div class="row"><button class="btn line sm" onclick="queueOne(\''+js(k)+'\')">🖨️ ใส่คิวพิมพ์ฉลาก</button><button class="btn line sm" style="color:#6a3fb5;border-color:#6a3fb5" onclick="openMerge(\''+js(k)+'\')">🔀 รวมเข้ากับรายการอื่น</button></div>'+
+    '<div class="meta">รหัสหลักแก้ไม่ได้ (ประวัติสแกนผูกกับรหัสนี้) · ถ้ารหัสผิด ให้เพิ่มรายการใหม่แล้ว "รวม" รายการนี้เข้าไป</div>')}
+function busy(){var b=document.querySelectorAll('#mbox .btn');[].forEach.call(b,function(x){x.disabled=true});$('mbox').insertAdjacentHTML('beforeend','<div class="meta" id="busy">กำลังบันทึก…</div>')}
+function aSaveEdit(k){busy();arun('adminSaveItem',k,readF()).then(function(d){aSet(d);closeModal();toast('✅ บันทึกแล้ว')}).catch(function(e){fail(e);aEdit(k)})}
+function addCode(k){var c=$('nc').value.trim();if(!c)return;busy();arun('adminAddCode',c,k).then(function(d){aSet(d);aEdit(k);toast('🔗 เพิ่มรหัส '+c+' แล้ว')}).catch(function(e){fail(e);aEdit(k)})}
+function rmCode(c,k){if(!confirm('ลบรหัส '+c+' ออกจากรายการนี้?\nสแกนรหัสนี้ครั้งต่อไปจะไม่รู้จัก'))return;arun('adminRemoveCode',c).then(function(d){aSet(d);aEdit(k)}).catch(fail)}
+function queueOne(k){arun('adminQueue',[k],D.copies).then(function(d){aSet(d);closeModal();toast('🖨️ ใส่คิวพิมพ์แล้ว');atab('print')}).catch(fail)}
+function openAdd(){openModal('<h3>➕ เพิ่มรายการ</h3><label>รหัส (สแกนบาร์โค้ดบริษัท) — <b>เว้นว่าง = ระบบออกรหัส '+esc(D.nextCode)+' ให้</b></label><div class="row" style="margin:0"><input id="aCode" placeholder="'+esc(D.nextCode)+'"><button class="btn line cam" onclick="photo(\'aCode\')">📸</button></div>'+
+  fields({type:'เวชภัณฑ์'})+'<label><input type="checkbox" id="aQ" checked style="width:auto"> ใส่คิวพิมพ์ฉลาก QR '+D.copies+' ดวง</label>'+
+  '<div class="row"><button class="btn" style="flex:2" onclick="saveAdd()">เพิ่มรายการ</button><button class="btn gray" onclick="closeModal()">ยกเลิก</button></div>')}
+function saveAdd(){var f=readF();if(!f.name.trim()){alert('กรุณาใส่ชื่อรายการ');return}
+  var sm=D.items.filter(function(i){return sim(f.name,i.name)>=.6})[0];
+  if(sm&&!confirm('มีรายการชื่อคล้ายกัน: "'+sm.name+'" ('+sm.key+')\nยังต้องการเพิ่มเป็นรายการใหม่หรือไม่?\n\n(ถ้าเป็นของเดียวกันแต่คนละบาร์โค้ด ให้กดยกเลิก แล้วไปที่รายการนั้น → เพิ่มรหัส)'))return;
+  busy();arun('adminAddItem',$('aCode').value.trim(),f,$('aQ').checked).then(function(d){aSet(d);closeModal();toast('✅ เพิ่ม '+d.added+' แล้ว')}).catch(function(e){fail(e);$('busy')&&$('busy').remove();[].forEach.call(document.querySelectorAll('#mbox .btn'),function(x){x.disabled=false})})}
+// ---------- รวมรายการซ้ำ ----------
+function hidden(){try{return JSON.parse(store('dupHide')||'{}')}catch(e){return{}}}
+function card(i){return'<div><b>'+esc(i.name)+'</b>'+esc(i.key)+(i.codes.length?' (+'+i.codes.length+' รหัส)':'')+'<br>'+esc(i.type||'-')+(i.unit?' · '+esc(i.unit):'')+'<br>คงเหลือ <b style="display:inline">'+i.bal+'</b></div>'}
+function drawDups(){$('dups').innerHTML=D.dupes.length?D.dupes.map(function(x){var a=byKey(x.a),b=byKey(x.b);if(!a||!b)return'';
+  return'<div class="card"><div class="meta">ชื่อคล้ายกัน '+x.sim+'%</div><div class="pair">'+card(a)+card(b)+'</div>'+
+  '<div class="row"><button class="btn sm" onclick="merge(\''+js(b.key)+'\',\''+js(a.key)+'\')">รวม → ใช้ '+esc(a.key)+' เป็นหลัก</button><button class="btn sm" onclick="merge(\''+js(a.key)+'\',\''+js(b.key)+'\')">รวม → ใช้ '+esc(b.key)+' เป็นหลัก</button></div>'+
+  '<button class="btn gray sm" style="width:100%" onclick="notDup(\''+js(x.a)+'\',\''+js(x.b)+'\')">ไม่ใช่ของเดียวกัน (ซ่อนคู่นี้)</button></div>'}).join('')
+  :'<div class="meta">✓ ไม่พบรายการที่น่าจะซ้ำ</div>'}
+function notDup(a,b){var h=hidden();h[a+'|'+b]=1;store('dupHide',JSON.stringify(h));init()}
+function merge(from,to){var f=byKey(from),t=byKey(to);
+  if(!confirm('รวม "'+f.name+'" ('+from+')\nเข้ากับ "'+t.name+'" ('+to+')?\n\n• ประวัติสแกนของ '+from+' ย้ายไปเป็นของ '+to+'\n• รายการ '+from+' หายจากชีตรายการ\n• สแกนรหัส '+from+' ได้ต่อ (เป็นรหัสเพิ่มของ '+to+')\n\nย้อนกลับเองไม่ได้ ยืนยัน?'))return;
+  toast('กำลังรวม…','#555');arun('adminMerge',from,to).then(function(d){aSet(d);closeModal();toast('🔀 รวมแล้ว · ย้ายประวัติ '+d.moved+' รายการ · แนะนำนับสต๊อกใหม่')}).catch(fail)}
+function openMerge(k){var i=byKey(k);openModal('<h3>🔀 รวม "'+esc(i.name)+'" เข้ากับ…</h3><div class="meta">เลือกรายการหลักที่จะเก็บไว้</div><input id="mq" placeholder="ค้นหาชื่อ/รหัส" oninput="mList(\''+js(k)+'\')"><div class="list" id="ml"></div><button class="btn gray" style="width:100%;margin-top:8px" onclick="aEdit(\''+js(k)+'\')">ย้อนกลับ</button>');mList(k)}
+function mList(k){var q=($('mq').value||'').toLowerCase(),me=byKey(k);
+  $('ml').innerHTML=D.items.filter(function(i){return i.key!==k&&(!q||(i.name+' '+i.key).toLowerCase().indexOf(q)>=0)})
+    .sort(function(a,b){return sim(me.name,b.name)-sim(me.name,a.name)}).slice(0,15)
+    .map(function(i){return'<button onclick="merge(\''+js(k)+'\',\''+js(i.key)+'\')">'+esc(i.name)+'<br><small style="color:#888">'+esc(i.key)+' · คงเหลือ '+i.bal+'</small></button>'}).join('')}
+
+// ---------- พิมพ์ฉลาก ----------
+function drawQueue(){var ks=Object.keys(PSEL);
+  $('qlist').innerHTML=ks.length?ks.map(function(k){var s=PSEL[k],i=byKey(s.key)||{name:'(ไม่พบรายการ)',type:'',unit:''};
+    return'<div class="q"><input type="checkbox" '+(s.on?'checked':'')+' onchange="PSEL[\''+k+'\'].on=this.checked;sum()"><div class="n"><b>'+esc(i.name)+'</b><br><small class="meta">'+esc(s.key)+' · '+esc(i.type)+(s.row?' · <span class="tag s">คิวรอพิมพ์</span>':'')+'</small></div>'+
+      '<input type="number" min="1" max="50" value="'+s.copies+'" oninput="PSEL[\''+k+'\'].copies=Math.max(1,+this.value||1);sum()"><span class="meta">ดวง</span>'+
+      (s.row?'':'<button class="btn gray sm" onclick="delete PSEL[\''+k+'\'];drawQueue()">✕</button>')+'</div>'}).join('')
+    +(D.queue.length?'<button class="btn gray sm" style="margin-top:4px" onclick="clearQ()">ลบรายการที่เลือกออกจากคิว (ไม่พิมพ์)</button>':'')
+    :'<div class="meta" style="padding:8px 0">ไม่มีคิวรอพิมพ์ · ค้นหาด้านล่างเพื่อเลือกรายการ</div>';
+  sum()}
+function pqList(){var q=$('pq').value.trim().toLowerCase(),el=$('pqres');if(q.length<2){el.classList.add('hide');return}el.classList.remove('hide');
+  el.innerHTML=D.items.filter(function(i){return(i.name+' '+i.key).toLowerCase().indexOf(q)>=0}).slice(0,12)
+   .map(function(i){return'<button onclick="addP(\''+js(i.key)+'\')">'+esc(i.name)+'<br><small style="color:#888">'+esc(i.key)+'</small></button>'}).join('')||'<div class="meta" style="padding:8px">ไม่พบ</div>'}
+function addP(k){PSEL['x'+k]={key:k,copies:D.copies,on:true};$('pq').value='';$('pqres').classList.add('hide');drawQueue()}
+function clearQ(){var rows=Object.keys(PSEL).map(function(k){return PSEL[k]}).filter(function(s){return s.on&&s.row}).map(function(s){return s.row});
+  if(!rows.length||!confirm('ลบ '+rows.length+' รายการออกจากคิว (ไม่พิมพ์)?'))return;arun('adminClearQueue',rows).then(aSet).catch(fail)}
+function setFmt(f){FMT=f;$('f-l6').classList.toggle('on',f==='l6');$('f-a4').classList.toggle('on',f==='a4');$('a4opt').classList.toggle('hide',f!=='a4');sum()}
+function seq(){var sel=Object.keys(PSEL).map(function(k){return PSEL[k]}).filter(function(s){return s.on&&byKey(s.key)}),mx=0,out=[];
+  sel.forEach(function(s){mx=Math.max(mx,s.copies)});
+  for(var r=0;r<mx;r++)sel.forEach(function(s){if(s.copies>r)out.push(byKey(s.key))});   // ชุดที่ 1 ครบก่อน แล้วชุดที่ 2 → ชื่อเดียวกันไม่ติดกัน
+  return out}
+function startN(){return Math.min(44,Math.max(1,parseInt($('start').value,10)||1))}
+function sum(){var n=seq().length,st=startN();
+  $('psum').innerHTML=n?(FMT==='l6'?'จะพิมพ์ <b>'+n+'</b> ดวง (ฉลาก 6×2.5 ซม. ดวงละ 1 หน้า)':'จะพิมพ์ <b>'+n+'</b> ดวง เริ่มดวงที่ '+st+' · ใช้กระดาษ <b>'+Math.ceil((n+st-1)/44)+'</b> แผ่น'):'ยังไม่ได้เลือกรายการ';drawSlots()}
+function drawSlots(){var n=seq().length,st=startN(),h='';for(var i=1;i<=44;i++)h+='<i class="'+(i<st?'u':i<st+n?'p':'')+'" onclick="$(\'start\').value='+i+';sum()">'+i+'</i>';$('slots').innerHTML=h}
+function labHtml(i,cls){var ha=/high alert/i.test(i.name)?' ha':'';
+  return'<div class="'+cls+ha+'"><div class="qr">'+qrSvg(i.key)+'</div><div><div class="n">'+esc(i.name)+'</div><div class="u">'+esc(i.type||'')+(i.unit?' · '+esc(i.unit):'')+'</div><div class="c">'+esc(i.key)+'</div><div class="b">TRIA · Plastic Surgery</div></div></div>'}
+function doPrint(){var L=seq();if(!L.length){alert('ยังไม่ได้เลือกรายการ');return}
+  var h;
+  if(FMT==='l6'){$('pageSize').textContent='@page{size:60mm 25mm;margin:0}';h=L.map(function(i){return labHtml(i,'lp l6')}).join('')}
+  else{$('pageSize').textContent='@page{size:A4;margin:0}';var cells=[],st=startN();for(var k=1;k<st;k++)cells.push('<div class="s e"></div>');
+    L.forEach(function(i){cells.push(labHtml(i,'s'))});h='';for(var p=0;p<cells.length;p+=44)h+='<div class="a4">'+cells.slice(p,p+44).join('')+'</div>'}
+  $('printArea').innerHTML=h;
+  setTimeout(function(){window.print();
+    setTimeout(function(){var rows=Object.keys(PSEL).map(function(k){return PSEL[k]}).filter(function(s){return s.on&&s.row}).map(function(s){return s.row});
+      if(rows.length&&confirm('พิมพ์ฉลากเรียบร้อยแล้วหรือไม่?\nกด OK = เอารายการที่พิมพ์แล้วออกจากคิวรอพิมพ์'))arun('adminMarkPrinted',rows).then(function(d){rows.forEach(function(r){delete PSEL['q'+r]});aSet(d);toast('✅ อัปเดตคิวแล้ว')}).catch(fail);
+      if(FMT==='a4'){var used=startN()-1+L.length;if(used%44){$('start').value=used%44+1;sum()}}},400)},300)}
+// ---------- ถ่ายรูปบาร์โค้ด/QR (มือถือ) → ใส่ในช่อง ----------
+var PT='';
+function photo(id){PT=id;$('pfile').click()}
+function photoRead(inp){var f=inp.files[0];if(!f)return;toast('กำลังอ่านรูป…','#555');
+  try{var q=new Html5Qrcode('pread',{verbose:false});
+    q.scanFile(f,false).then(function(t){t=String(t).trim().replace(/^\](d2|C1|Q3|e0)/,'');var m=t.match(/^01(\d{14})/)||t.match(/^\(01\)(\d{14})/);if(m)t=m[1].replace(/^0+/,'');
+      var el=$(PT);if(el){el.value=t;el.dispatchEvent(new Event('input'))}toast('อ่านได้: '+t)})
+     .catch(function(){toast('อ่านบาร์โค้ดในรูปไม่ได้ ถ่ายใกล้ ๆ ให้ชัด ไม่สะท้อนแสง','#c62828')}).then(function(){inp.value=''})}
+  catch(e){inp.value='';fail(e)}}
+
+// ---------- เข้าแอดมิน (รหัสแอดมินเก็บใน Apps Script · เครื่องนี้จำไว้ 90 วัน) ----------
+function arun(fn){var a=[].slice.call(arguments,1);return run('adminApi',store('atok')||'',fn,a)}
+function adminBtn(){if(store('atok')){tab('admin');return}
+  var p=prompt('รหัสแอดมิน');if(!p)return;
+  run('adminLogin',p,(store('staff')||'')+' · '+navigator.userAgent.slice(0,60)).then(function(x){store('atok',x.token);adminShow();tab('admin');toast('🔓 เข้าแอดมินแล้ว','#123b2a')}).catch(function(e){alert(e.message||e)})}
+function adminShow(){var on=!!store('atok');$('n-admin').classList.toggle('hide',!on);$('lockBtn').textContent=on?'⚙️':'🔒'}
+function adminLogout(expired){store('atok','');adminShow();if(!$('tab-admin').classList.contains('hide'))tab('scan');if(expired)alert('สิทธิ์แอดมินบนเครื่องนี้หมดอายุ กรุณาเข้าใหม่')}
+
 // ---------- แท็บ ----------
-function tab(t){['scan','stock','exp','log'].forEach(function(x){$('tab-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)});
+function tab(t){['scan','stock','exp','log','admin'].forEach(function(x){$('tab-'+x).classList.toggle('hide',x!==t);$('n-'+x).classList.toggle('on',x===t)});
   if(t!=='scan')stopScan();
   if(t==='stock')loadStock();
   if(t==='exp')loadExp();
   if(t==='log')loadLog();
+  if(t==='admin')admInit();
 }
-init();
+init();adminShow();
 </script>
 </body>
 </html>
