@@ -740,18 +740,14 @@ function loadAlerts(pop){return run('getMorning',S.pin).then(function(M){var L=M
   var urgent=L.filter(function(x){return x.days<=7}).length;
   $('nbExp').innerHTML=L.length?'<span class="nb" style="background:'+(urgent?'#c62828':'#e08600')+'">'+L.length+'</span>':'';
   if(pop&&(L.length||M.late.length||M.low.length)&&store('popSkip')!==isoOf(todayD()))showAlertPop(L,M)}).catch(function(){})}
-function showAlertPop(L,M){var g={};M=M||S.morning||{late:[],low:[]};L.forEach(function(x){var l=lvOf(x.days);(g[l]=g[l]||[]).push(x)});
+function showAlertPop(L,M){var g={};M=M||S.morning||{late:[],low:[]};L.forEach(function(x){var l=lvOf(x.days);g[l]=(g[l]||0)+1});
+  function row(ic,col,txt,sub,go){return'<div onclick="closeModal();'+go+'" style="display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border-radius:12px;background:#fff;border:1.5px solid '+col+';cursor:pointer"><span style="font-size:26px">'+ic+'</span><div style="flex:1"><b style="color:'+col+';font-size:16px">'+txt+'</b>'+(sub?'<br><small style="color:#666">'+sub+'</small>':'')+'</div><span style="color:'+col+';font-size:20px">›</span></div>'}
   var h='<div class="pop"><h3>🔔 แจ้งเตือนวันนี้ · '+d2(isoOf(todayD()))+'</h3>';
-  if(M.late.length)h+='<div class="msec p"><b class="h">🧺 ส่ง CSSD แล้วยังไม่ได้รับคืน ('+M.late.length+')</b>'+M.late.map(function(x){var p=x.pend[0];
-    return'• '+esc(x.name)+' — ส่ง '+esc(String(p.date).split(' ')[0])+' · ค้าง '+x.out+' '+esc(x.unit||'')+(p.days>=2?' · <b style="color:#c62828">'+p.days+' วัน</b>':'')}).join('<br>')+'</div>';
-  if(M.low.length)h+='<div class="msec o"><b class="h">📦 ถึงขั้นต่ำ ต้องเติมสต๊อก ('+M.low.length+')</b>'+M.low.slice(0,10).map(function(x){
-    return'• '+esc(x.name)+' — เหลือ '+x.bal+' (Min '+x.min+')'+(x.add>0?' · <b>เติม '+x.add+'</b>'+(x.max?' ถึง Max':''):'')}).join('<br>')+(M.low.length>10?'<br><i>และอีก '+(M.low.length-10)+' รายการ — กด ดูสต๊อก</i>':'')+'</div>';
-  if(L.length)h+='<div class="grp" style="margin-top:6px"><b>⏰ ใกล้หมดอายุ / หมดอายุ ('+L.length+')</b></div>';
-  ['0','1','7','30','60','x'].forEach(function(l){if(!g[l])return;
-    h+='<div class="grp"><span class="lv lv'+l+'">'+lvName(l)+'</span> '+g[l].length+' รายการ</div>'+g[l].map(function(x){
-      return'<div class="it"><div><b>'+esc(x.name)+'</b><br><small style="color:#888">'+esc(x.uid||(x.lot?'Lot '+x.lot:''))+'</small>'+(x.warnWhy?'<br><small style="color:#5b7fb8;font-weight:700">🔔 '+esc(x.warnWhy)+' (ก่อน '+x.warn+' วัน)</small>':'')+
-        '</div><div style="text-align:right;white-space:nowrap"><b style="color:'+dayCol(x.days)+'">'+d2(x.exp)+'</b><br><small style="color:'+dayCol(x.days)+';font-weight:700">'+(x.days===0?'หมดวันนี้':dayTxt(x.days))+'</small><br><small>คงเหลือ '+x.qty+'</small></div></div>'}).join('')});
-  h+='<div class="row" style="margin-top:12px">'+(M.late.length||M.low.length?'<button class="btn" style="flex:1;background:#6a3fb5" onclick="closeModal();tab(\'stock\');stockFilter(\''+(M.late.length?'cssd':'low')+'\')">ดูสต๊อก</button>':'')+(L.length?'<button class="btn" style="flex:1" onclick="closeModal();tab(\'exp\')">ดูวันหมดอายุ</button>':'')+'<button class="btn gray" style="flex:1" onclick="closeModal()">รับทราบ</button></div>'+
+  if(M.late.length)h+=row('🧺','#6a3fb5','CSSD ยังไม่ได้รับคืน '+M.late.length+' รายการ','',"tab('stock');stockFilter('cssd')");
+  if(M.low.length)h+=row('📦','#e08600','ถึงขั้นต่ำ ต้องเติม '+M.low.length+' รายการ','',"tab('stock');stockFilter('low')");
+  if(L.length){var sub=['0','1','7','30','60','x'].filter(function(l){return g[l]}).map(function(l){return lvName(l)+' '+g[l]}).join(' · ');
+    h+=row('⏰','#c62828','ใกล้หมดอายุ / หมดอายุ '+L.length+' รายการ',esc(sub),"tab('exp')")}
+  h+='<div class="meta" style="font-size:12px;text-align:center">แตะหัวข้อเพื่อดูรายการ</div><div class="row" style="margin-top:10px"><button class="btn gray" style="flex:1" onclick="closeModal()">รับทราบ</button></div>'+
     '<label style="margin-top:10px"><input type="checkbox" id="popSkip" style="width:auto" onchange="store(\'popSkip\',this.checked?isoOf(todayD()):\'\')"> ไม่ต้องแสดงอีกวันนี้ (เครื่องนี้)</label></div>';
   $('mbox').innerHTML=h;show('modal')}
 // ---------- ตั้งค่าแจ้งเตือนก่อนหมดอายุ ของแต่ละรายการ ----------
