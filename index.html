@@ -389,6 +389,11 @@
   .camwrap #hnBox{margin-top:10px;background:#F5F3EE;border-radius:14px;padding:8px 10px}
   .camwrap #hnBox label{margin:0 0 4px;color:#1F5C4A;font-weight:600}
   .camwrap #hnBox .row{margin:0}
+  .lg-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #D5E0DD;border-radius:16px;padding:0 6px 0 14px;margin:8px 0;box-shadow:0 1px 2px rgba(31,92,74,.05)}
+  .lg-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:13px 0;font-size:16px}.lg-search input:focus{outline:0}
+  .lg-search button{width:36px;height:36px;border:0;border-radius:18px;background:#EEF3F2;color:#5A6B67;font-size:14px;cursor:pointer}
+  #lgDay:disabled{opacity:.5}
+  #tab-log .lg-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#tab-log .lg-chips button{flex:none;white-space:nowrap}
 </style>
 </head>
 <body class="t-scan">
@@ -460,6 +465,7 @@
 <!-- ===== แท็บล่าสุด ===== -->
 <section id="tab-log" class="hide">
   <h3 style="margin:4px 0">บันทึกล่าสุด</h3>
+  <div class="lg-search"><span aria-hidden="true">🔍</span><input id="lgQ" type="text" enterkeyhint="search" placeholder="ค้นหา ชื่อรายการ / HN / ผู้สแกน / Lot / หมายเหตุ" oninput="drawLog()" autocomplete="off"><button id="lgQx" class="hide" onclick="$('lgQ').value='';drawLog()" aria-label="ล้างคำค้น">✕</button></div>
   <div class="lg-sel"><select id="lgDay" onchange="drawLog()"></select><button class="btn sm" onclick="loadLog()">🔄</button></div>
   <div class="lg-chips" id="lgAct"></div>
   <div id="logList" class="meta">กำลังโหลด…</div>
@@ -1018,14 +1024,16 @@ function cntQ(r){return r.act==='ตรวจนับ'?1:r.qty}   // ตรว�
 function sumBy(L){var o={};L.forEach(function(r){o[r.act]=(o[r.act]||0)+cntQ(r)});return o}
 function live(r){return r.act!=='ยกเลิก'}
 function drawLog(){
-  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.filter(live).reduce(function(s,r){return s+cntQ(r)},0);
+  var q=($('lgQ').value||'').trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('lgQx').classList.toggle('hide',!q);
+  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){if(qs.length){var t=[r.name,r.hn,r.by,r.nt,r.aud,r.lot,r.uid,lab(r.act),r.exp?d2(r.exp):''].join(' ').toLowerCase();return qs.every(function(w){return t.indexOf(w)>=0})}return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.filter(live).reduce(function(s,r){return s+cntQ(r)},0);
   // ปุ่มเลือกประเภท พร้อมจำนวนรวม (ตามวันที่เลือก)
   $('lgAct').innerHTML='<button class="'+(LA==='all'?'on':'')+'" onclick="setLA(\'all\')">ทั้งหมด<b>'+all+'</b></button>'+
     ACTS.map(function(k){return'<button class="'+(LA===k[0]?'on':'')+'" onclick="setLA(\''+k[0]+'\')">'+icon(k[0])+' '+lab(k[0])+'<b>'+(tot[k[0]]||0)+'</b></button>'}).join('');
   var L=inDay.filter(function(r){return LA==='all'||r.act===LA});
-  if(!L.length){$('logList').innerHTML='<div class="meta" style="padding:10px">'+(LOG.length?'ไม่มีรายการ'+(LA!=='all'?' "'+lab(LA)+'"':'')+(dk!=='all'?' ใน'+dayLabel(dk):''):'ยังไม่มีบันทึก')+'</div>';return}
+  $('lgDay').disabled=!!qs.length;
+  if(!L.length){$('logList').innerHTML='<div class="meta" style="padding:10px">'+(qs.length?'ไม่พบ "'+esc(q)+'" ใน 60 วันที่ผ่านมา':LOG.length?'ไม่มีรายการ'+(LA!=='all'?' "'+lab(LA)+'"':'')+(dk!=='all'?' ใน'+dayLabel(dk):''):'ยังไม่มีบันทึก')+'</div>';return}
   var g={},order=[];L.forEach(function(r){if(!g[r.key]){g[r.key]=[];order.push(r.key)}g[r.key].push(r)});order.sort().reverse();
-  $('logList').innerHTML=order.map(function(k){var rows=g[k],sm=sumBy(rows);
+  $('logList').innerHTML=(qs.length?'<div class="meta" style="font-size:12px;margin:2px 4px 8px">พบ '+L.length+' รายการ จากการค้นใน 60 วันที่ผ่านมา (ทุกวัน)</div>':'')+order.map(function(k){var rows=g[k],sm=sumBy(rows);
     return'<div class="lg-day"><div class="lg-dh"><b>'+esc(dayLabel(k))+'</b><div class="lg-tot">'+
       ACTS.filter(function(a){return sm[a[0]]}).map(function(a){return'<span>'+icon(a[0])+' '+lab(a[0])+' '+sm[a[0]]+(a[0]==='ตรวจนับ'?' ครั้ง':'')+'</span>'}).join('')+
       '<span>รวม '+rows.filter(live).length+' ครั้ง</span></div></div>'+
