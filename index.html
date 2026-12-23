@@ -202,6 +202,13 @@
   .a4 .qr{flex:none;width:19mm;height:19mm}.a4 .qr svg{width:19mm;height:19mm;display:block}
   .a4 .n{font-size:6.6pt;line-height:1.1}.a4 .u{font-size:5pt;margin-top:.3mm}.a4 .c{font-size:5.8pt;margin-top:.5mm}.a4 .b{font-size:4.6pt;margin-top:.2mm}
   .btn.cam{flex:0 0 auto;padding:8px 11px;font-size:18px}
+  .adm .q .mv{display:flex;flex-direction:column;gap:2px}.adm .q .mv button{border:1px solid #CFE0D8;background:#fff;border-radius:6px;font-size:10px;line-height:1;padding:3px 6px;color:#1F5C4A}
+  .adm .lopt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.adm .lopt label{display:flex;align-items:center;gap:5px;font-size:14px}.adm .lopt input{width:auto}
+  #lprev{margin:8px 0;max-height:520px;overflow:auto;background:#EEF2F0;border-radius:12px;padding:10px}
+  .lpv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.lpw{position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);border-radius:4px;width:max-content;margin:auto}
+  .lpw span{position:absolute;left:-6px;top:-6px;background:#1F5C4A;color:#fff;font-size:10px;border-radius:8px;padding:0 5px;z-index:1}
+  .lpw .lp{break-after:auto}
+  .a4pv{display:flex;flex-direction:column;align-items:center;gap:10px}.a4pv .a4.pv{zoom:.42;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);break-after:auto}
   @media(max-width:520px){main{padding:8px}.it{padding:9px 10px}.row{gap:6px}.modal .box{padding:14px 12px 26px}.tabs button{font-size:14px}}
   @media print{
     body{background:#fff}
@@ -646,9 +653,20 @@
         <div class="row" style="justify-content:flex-start"><input id="start" type="number" min="1" max="44" value="1" style="width:80px;flex:none" oninput="sum()"><span class="meta">ช่องลายเทา = ลอกใช้ไปแล้ว · สีเขียว = จะพิมพ์</span></div>
         <div class="slots" id="slots"></div>
       </div>
+      <b style="display:block;margin-top:10px">3. ลำดับการพิมพ์</b>
+      <div class="fmt"><button id="pm-set" class="on" onclick="setPMode('set')">🔁 สลับเป็นชุด<small>A B C · A B C</small></button><button id="pm-group" onclick="setPMode('group')">📚 รายการเดียวกันติดกัน<small>A A · B B · C C</small></button></div>
+      <div class="meta">เลื่อนลำดับรายการได้ด้วยปุ่ม ▲ ▼ ในข้อ 1</div>
+      <b style="display:block;margin-top:10px">4. ข้อมูลบนฉลาก</b>
+      <div class="lopt"><label><input type="checkbox" checked onchange="setLopt('type',this.checked)"> ประเภท · หน่วย</label><label><input type="checkbox" checked onchange="setLopt('code',this.checked)"> ตัวเลขรหัส</label><label><input type="checkbox" checked onchange="setLopt('brand',this.checked)"> TRIA · Plastic Surgery</label></div>
       <div class="meta" id="psum"></div>
+    </div>
+    <div class="card">
+      <b>5. ตัวอย่างก่อนพิมพ์</b>
+      <div class="meta">หน้าตาเหมือนที่จะพิมพ์ออกจริง · ลองสแกน QR จากหน้าจอได้</div>
+      <div id="lprev"></div>
       <div class="note">ตอนสั่งพิมพ์: เลือกเครื่องพิมพ์ · ขนาดกระดาษให้ตรง (6×2.5 ซม. หรือ A4) · <b>Scale 100% / Actual size</b> (ห้าม Fit) · ปิด Headers and footers · Margins = None</div>
-      <button class="btn" style="width:100%;font-size:17px" onclick="doPrint()">🖨️ พิมพ์ฉลาก</button>
+      <div class="row"><button class="btn" style="flex:1;font-size:16px" onclick="doPrint()">🖨️ พิมพ์ฉลาก</button><button class="btn line" style="flex:1;font-size:16px" onclick="labImg()">💾 บันทึกเป็นรูป</button></div>
+      <div class="meta" style="margin-top:6px">บันทึกเป็นรูป = ได้รูป PNG ความละเอียด 300 dpi (A4 รูปละ 1 แผ่น · 6×2.5 ซม. รูปละ 1 ดวง) เอาไปพิมพ์จากแอปเครื่องพิมพ์ฉลากหรือส่งต่อทาง LINE ได้</div>
     </div>
   </div>
 </section>
@@ -1173,7 +1191,7 @@ function drawLog(){
         '<div class="lg-q">'+(r.act==='ตรวจนับ'?'<small style="font-size:11px;font-weight:600;color:#6b6b6b">นับได้</small> '+r.qty:'×'+r.qty)+'</div></div>'}).join('')+'</div>'}).join('')}
 
 // ===================== แอดมิน =====================
-var D={items:[],types:[],dupes:[],queue:[]},TY='',PSEL={},FMT='l6';
+var D={items:[],types:[],dupes:[],queue:[]},TY='',PSEL={},FMT='l6',PMODE='set',LOPT={type:true,code:true,brand:true};
 function js(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
 function fail(e){var m=String(e&&e.message||e);toast(m,'#c62828');if(/หมดอายุ|ไม่มีสิทธิ์/.test(m))adminLogout(true)}
 function openModal(h){$('mbox').innerHTML=h;$('mbox').classList.add('adm');$('modal').classList.remove('hide')}
@@ -1248,7 +1266,7 @@ function mList(k){var q=($('mq').value||'').toLowerCase(),me=byKey(k);
 function drawQueue(){var ks=Object.keys(PSEL);
   $('qlist').innerHTML=ks.length?ks.map(function(k){var s=PSEL[k],i=byKey(s.key)||{name:'(ไม่พบรายการ)',type:'',unit:''};
     return'<div class="q"><input type="checkbox" '+(s.on?'checked':'')+' onchange="PSEL[\''+k+'\'].on=this.checked;sum()"><div class="n"><b>'+esc(i.name)+'</b><br><small class="meta">'+esc(s.key)+' · '+esc(i.type)+(s.row?' · <span class="tag s">คิวรอพิมพ์</span>':'')+'</small></div>'+
-      '<input type="number" min="1" max="50" value="'+s.copies+'" oninput="PSEL[\''+k+'\'].copies=Math.max(1,+this.value||1);sum()"><span class="meta">ดวง</span>'+
+      '<span class="mv"><button onclick="pMove(\''+k+'\',-1)" title="เลื่อนขึ้น">▲</button><button onclick="pMove(\''+k+'\',1)" title="เลื่อนลง">▼</button></span>'+'<input type="number" min="1" max="50" value="'+s.copies+'" oninput="PSEL[\''+k+'\'].copies=Math.max(1,+this.value||1);sum()"><span class="meta">ดวง</span>'+
       (s.row?'':'<button class="btn gray sm" onclick="delete PSEL[\''+k+'\'];drawQueue()">✕</button>')+'</div>'}).join('')
     +(D.queue.length?'<button class="btn gray sm" style="margin-top:4px" onclick="clearQ()">ลบรายการที่เลือกออกจากคิว (ไม่พิมพ์)</button>':'')
     :'<div class="meta" style="padding:8px 0">ไม่มีคิวรอพิมพ์ · ค้นหาด้านล่างเพื่อเลือกรายการ</div>';
@@ -1262,19 +1280,42 @@ function clearQ(){var rows=Object.keys(PSEL).map(function(k){return PSEL[k]}).fi
 function setFmt(f){FMT=f;$('f-l6').classList.toggle('on',f==='l6');$('f-a4').classList.toggle('on',f==='a4');$('a4opt').classList.toggle('hide',f!=='a4');sum()}
 function seq(){var sel=Object.keys(PSEL).map(function(k){return PSEL[k]}).filter(function(s){return s.on&&byKey(s.key)}),mx=0,out=[];
   sel.forEach(function(s){mx=Math.max(mx,s.copies)});
-  for(var r=0;r<mx;r++)sel.forEach(function(s){if(s.copies>r)out.push(byKey(s.key))});   // ชุดที่ 1 ครบก่อน แล้วชุดที่ 2 → ชื่อเดียวกันไม่ติดกัน
+  if(PMODE==='group')sel.forEach(function(s){for(var r=0;r<s.copies;r++)out.push(byKey(s.key))});   // รายการเดียวกันติดกัน A A B B
+  else for(var r=0;r<mx;r++)sel.forEach(function(s){if(s.copies>r)out.push(byKey(s.key))});   // ชุดที่ 1 ครบก่อน แล้วชุดที่ 2 → ชื่อเดียวกันไม่ติดกัน
   return out}
 function startN(){return Math.min(44,Math.max(1,parseInt($('start').value,10)||1))}
 function sum(){var n=seq().length,st=startN();
-  $('psum').innerHTML=n?(FMT==='l6'?'จะพิมพ์ <b>'+n+'</b> ดวง (ฉลาก 6×2.5 ซม. ดวงละ 1 หน้า)':'จะพิมพ์ <b>'+n+'</b> ดวง เริ่มดวงที่ '+st+' · ใช้กระดาษ <b>'+Math.ceil((n+st-1)/44)+'</b> แผ่น'):'ยังไม่ได้เลือกรายการ';drawSlots()}
+  $('psum').innerHTML=n?(FMT==='l6'?'จะพิมพ์ <b>'+n+'</b> ดวง (ฉลาก 6×2.5 ซม. ดวงละ 1 หน้า)':'จะพิมพ์ <b>'+n+'</b> ดวง เริ่มดวงที่ '+st+' · ใช้กระดาษ <b>'+Math.ceil((n+st-1)/44)+'</b> แผ่น'):'ยังไม่ได้เลือกรายการ';drawSlots();drawPrev()}
+function pMove(k,dir){var ks=Object.keys(PSEL),i=ks.indexOf(k),j=i+dir;if(i<0||j<0||j>=ks.length)return;var t=ks[i];ks[i]=ks[j];ks[j]=t;var o={};ks.forEach(function(x){o[x]=PSEL[x]});PSEL=o;drawQueue()}
+function setPMode(m){PMODE=m;$('pm-set').classList.toggle('on',m==='set');$('pm-group').classList.toggle('on',m==='group');sum()}
+function setLopt(k,v){LOPT[k]=v;sum()}
+// ตัวอย่างก่อนพิมพ์ (ใช้ HTML ชุดเดียวกับที่สั่งพิมพ์จริง)
+function drawPrev(){var el=$('lprev');if(!el)return;var L=seq();
+  if(!L.length){el.innerHTML='<div class="meta" style="padding:10px">เลือกรายการด้านบนก่อน แล้วตัวอย่างฉลากจะขึ้นที่นี่</div>';return}
+  if(FMT==='l6'){var show=L.slice(0,60);el.innerHTML='<div class="lpv">'+show.map(function(i,n){return'<div class="lpw"><span>'+(n+1)+'</span>'+labHtml(i,'lp l6')+'</div>'}).join('')+'</div>'+(L.length>60?'<div class="meta">…และอีก '+(L.length-60)+' ดวง</div>':'')}
+  else el.innerHTML='<div class="a4pv">'+labBuild(L).replace(/class="a4"/g,'class="a4 pv"')+'</div>'}
+// บันทึกเป็นรูป: A4 = รูปละ 1 แผ่น · 6×2.5 ซม. = รูปละ 1 ดวง (300 dpi)
+function labImg(){var L=seq();if(!L.length){alert('ยังไม่ได้เลือกรายการ');return}
+  if(!window.html2canvas){alert('โหลดตัวสร้างรูปไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง');return}
+  var host=document.createElement('div');host.style.cssText='position:fixed;left:-5000px;top:0;background:#fff';host.innerHTML=labBuild(L);document.body.appendChild(host);
+  var els=[].slice.call(host.children),files=[],sc=300/96,tag=FMT==='l6'?'ฉลาก6x2.5':'ฉลากA4';
+  toast('กำลังสร้างรูป 0 / '+els.length,'#1F5C4A');
+  var go=function(i){if(i>=els.length){host.remove();labShare(files);return}
+    html2canvas(els[i],{scale:sc,backgroundColor:'#fff',logging:false}).then(function(cv){cv.toBlob(function(b){files.push(new File([b],tag+'_'+String(i+1).padStart(3,'0')+'.png',{type:'image/png'}));toast('กำลังสร้างรูป '+(i+1)+' / '+els.length,'#1F5C4A');go(i+1)},'image/png')})
+      .catch(function(e){host.remove();alert('สร้างรูปไม่สำเร็จ: '+(e.message||e))})};
+  go(0)}
+function labShare(fs){if(navigator.canShare&&navigator.canShare({files:fs}))return navigator.share({files:fs,title:'ฉลาก QR'}).catch(function(){});
+  fs.forEach(function(f,i){setTimeout(function(){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*250)});toast('✅ บันทึก '+fs.length+' รูปแล้ว')}
 function drawSlots(){var n=seq().length,st=startN(),h='';for(var i=1;i<=44;i++)h+='<i class="'+(i<st?'u':i<st+n?'p':'')+'" onclick="$(\'start\').value='+i+';sum()">'+i+'</i>';$('slots').innerHTML=h}
 function labHtml(i,cls){var ha=/high alert/i.test(i.name)?' ha':'';
-  return'<div class="'+cls+ha+'"><div class="qr">'+qrSvg(i.key)+'</div><div><div class="n">'+esc(i.name)+'</div><div class="u">'+esc(i.type||'')+(i.unit?' · '+esc(i.unit):'')+'</div><div class="c">'+esc(i.key)+'</div><div class="b">TRIA · Plastic Surgery</div></div></div>'}
-function doPrint(){var L=seq();if(!L.length){alert('ยังไม่ได้เลือกรายการ');return}
-  var h;
-  if(FMT==='l6'){$('pageSize').textContent='@page{size:60mm 25mm;margin:0}';h=L.map(function(i){return labHtml(i,'lp l6')}).join('')}
-  else{$('pageSize').textContent='@page{size:A4;margin:0}';var cells=[],st=startN();for(var k=1;k<st;k++)cells.push('<div class="s e"></div>');
+  return'<div class="'+cls+ha+'"><div class="qr">'+qrSvg(i.key)+'</div><div><div class="n">'+esc(i.name)+'</div>'+(LOPT.type?'<div class="u">'+esc(i.type||'')+(i.unit?' · '+esc(i.unit):'')+'</div>':'')+(LOPT.code?'<div class="c">'+esc(i.key)+'</div>':'')+(LOPT.brand?'<div class="b">TRIA · Plastic Surgery</div>':'')+'</div></div>'}
+function labBuild(L){var h;
+  if(FMT==='l6')h=L.map(function(i){return labHtml(i,'lp l6')}).join('');
+  else{var cells=[],st=startN();for(var k=1;k<st;k++)cells.push('<div class="s e"></div>');
     L.forEach(function(i){cells.push(labHtml(i,'s'))});h='';for(var p=0;p<cells.length;p+=44)h+='<div class="a4">'+cells.slice(p,p+44).join('')+'</div>'}
+  return h}
+function doPrint(){var L=seq();if(!L.length){alert('ยังไม่ได้เลือกรายการ');return}
+  $('pageSize').textContent=FMT==='l6'?'@page{size:60mm 25mm;margin:0}':'@page{size:A4;margin:0}';var h=labBuild(L);
   $('printArea').innerHTML=h;
   setTimeout(function(){window.print();
     setTimeout(function(){var rows=Object.keys(PSEL).map(function(k){return PSEL[k]}).filter(function(s){return s.on&&s.row}).map(function(s){return s.row});
