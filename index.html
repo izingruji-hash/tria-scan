@@ -237,6 +237,8 @@
   .rvw{text-align:center;padding:40px 10px;color:#3F504C}
   .rvb .a4c.mini{zoom:.44;margin:0 auto 24px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   .rva{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2EAE8}.rva button{flex:1;min-height:52px;font:inherit;font-size:16px;font-weight:700;border:0;border-radius:16px;background:#1F5C4A;color:#fff}.rva .pr{background:#24508f}
+  .a4c.land{width:1123px;height:794px;padding:26px 30px 16px}
+  .a4c .rx th.dy{font-size:11px;padding:3px 1px}.a4c .rx thead th{vertical-align:middle}.a4c .rx tr.tt td{background:#E4EFE9;border-top:2px solid #1F5C4A}
   /* ===== ใบรายเดือน + เช็ครถ Emergency ===== */
   .reprow{display:flex;gap:8px;margin-top:10px}.reprow .repbtn{margin:0;flex:1;font-size:14px;padding:0 6px}.repbtn.ghost.em{color:#B42318;border-color:#F2C9C4}
   body:not(.t-scan) .reprow{display:none}
@@ -1647,26 +1649,32 @@ function drawRep(){if(!$('mbox'))return;
     '<label style="display:block;margin-top:10px">ช่วงวันที่</label><div class="row" style="gap:6px;align-items:center"><input type="date" id="repF" value="'+REP.from+'" onchange="REP.from=this.value;REP.chip=\'\';if(REP.to<REP.from)REP.to=REP.from;drawRep()" style="flex:1"><span>ถึง</span><input type="date" id="repT" value="'+REP.to+'" onchange="REP.to=this.value;REP.chip=\'\';if(REP.to<REP.from)REP.from=REP.to;drawRep()" style="flex:1"></div>'+
     '<div class="chips" style="margin-top:6px">'+chip('today','วันนี้')+chip('yest','เมื่อวาน')+chip('7','7 วัน')+chip('month','เดือนนี้')+chip('last','เดือนที่แล้ว')+'</div>')+
     '<div class="row" style="margin-top:12px"><button class="btn" style="flex:2;min-height:52px" onclick="repGo()">เปิดหน้า A4</button><button class="btn gray" style="flex:1" onclick="closeModal()">ปิด</button></div>'}
-// ใบรายการรับเบิก: สร้างเป็นรูป A4 ในแอป (ไม่เปิดแท็บใหม่ — มือถือจะพักหน้าแอปไว้จนรายงานค้าง)
+// ใบรายการรับเบิก: 1 แถว = 1 รายการ · คอลัมน์ = วันที่รับ (เฉพาะวันที่มีการรับ) · รวม · ตรวจ ✓
+// วันที่เกิน 7 คอลัมน์ → A4 แนวนอน
 function repRecv(d){var E=esc,IT={};d.items.forEach(function(r){IT[r[0]]={type:r[2],unit:r[3]}});
-  var now=d.now.split(' '),docno='RCV-'+beYmd(d.from)+(d.to!==d.from?'-'+beYmd(d.to):''),multi=d.from!==d.to,
+  var now=d.now.split(' '),docno='RCV-'+beYmd(d.from)+(d.to!==d.from?'-'+beYmd(d.to):''),
+      staff=[],G={},DS=[];
+  d.rows.forEach(function(r){if(r[7]&&staff.indexOf(r[7])<0)staff.push(r[7]);var dy=r[1].slice(0,10);if(DS.indexOf(dy)<0)DS.push(dy);
+    var x=G[r[2]]||(G[r[2]]={key:r[2],name:r[3],q:{},t:0,exp:''});x.q[dy]=(x.q[dy]||0)+r[6];x.t+=r[6];if(r[5]&&(!x.exp||r[5]<x.exp))x.exp=r[5]});
+  DS.sort();var R=Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return nameCmp(a.name,b.name)}),
+      tq=R.reduce(function(s,x){return s+x.t},0),land=DS.length>7,nd=DS.length,
       times=d.rows.map(function(r){return r[1]}).sort(),t0=times[0],t1=times[times.length-1],
-      when=t0.slice(0,10)===t1.slice(0,10)?thD(t0.slice(0,10))+' · '+t0.slice(11)+(t1!==t0?'–'+t1.slice(11):'')+' น.':thD(t0.slice(0,10))+' – '+thD(t1.slice(0,10)),
-      staff=[],G={};
-  d.rows.forEach(function(r){if(r[7]&&staff.indexOf(r[7])<0)staff.push(r[7]);var k=r[2]+'|'+r[4]+'|'+r[5],x=G[k]||(G[k]={key:r[2],name:r[3],lot:r[4],exp:r[5],q:0,days:[]});x.q+=r[6];var dy=r[1].slice(0,10);if(x.days.indexOf(dy)<0)x.days.push(dy)});
-  var R=Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return nameCmp(a.name,b.name)||(a.exp<b.exp?-1:a.exp>b.exp?1:0)}),
-      tq=R.reduce(function(s,x){return s+x.q},0),ni={};R.forEach(function(x){ni[x.key]=1});
+      when=t0.slice(0,10)===t1.slice(0,10)?thD(t0.slice(0,10))+' · '+t0.slice(11)+(t1!==t0?'–'+t1.slice(11):'')+' น.':thD(t0.slice(0,10))+' – '+thD(t1.slice(0,10));
   var head='<div class="rh"><img src="'+LOGO+'"><div class="ro"><b>TRIA Medical Wellness Center</b><span>ศูนย์ศัลยกรรมตกแต่งและปลูกผม · Plastic Surgery &amp; Hair Center</span></div><div class="rn"><small>เลขที่เอกสาร</small><b>'+docno+'</b></div></div>',
       first=head+'<h1>ใบรายการรับเบิกเวชภัณฑ์</h1><div class="rs">'+repSpan(d)+'</div>'+
         '<table class="ri"><tr><td><small>วันที่ / เวลาที่รับ</small><b>'+when+'</b></td><td><small>ผู้รับ (สแกนเข้าระบบ)</small><b>'+E(staff.join(', ')||'–')+'</b></td><td><small>พิมพ์เมื่อ</small><b>'+thD(now[0])+' · '+now[1]+' น.</b></td></tr></table>'+
-        '<div class="rk r3"><div><b>'+Object.keys(ni).length+'</b><span>รายการ</span></div><div><b>'+R.length+'</b><span>Lot / EXP</span></div><div class="g"><b>'+tq.toLocaleString()+'</b><span>จำนวนรวม (หน่วย)</span></div></div>',
+        '<div class="rk r3"><div><b>'+R.length+'</b><span>รายการ</span></div><div><b>'+nd+'</b><span>วันที่มีการรับ</span></div><div class="g"><b>'+tq.toLocaleString()+'</b><span>จำนวนรวม (หน่วย)</span></div></div>',
       cont=head+'<div class="rc">ใบรายการรับเบิกเวชภัณฑ์ · '+repSpan(d)+' (ต่อ)</div>';
-  var P=a4Pager(first,cont,docno);
-  P.table(function(){return'<table class="rg cp"><colgroup><col style="width:32px"><col><col style="width:78px">'+(multi?'<col style="width:70px">':'')+'<col style="width:66px"><col style="width:84px"><col style="width:56px"><col style="width:52px"><col style="width:50px"></colgroup><thead><tr><th>ที่</th><th>รายการ</th><th>ประเภท</th>'+(multi?'<th>วันที่รับ</th>':'')+'<th>Lot</th><th>EXP</th><th>จำนวน</th><th>หน่วย</th><th>ตรวจ ✓</th></tr></thead><tbody></tbody></table>'});
-  R.forEach(function(x,i){var I=IT[x.key]||{};P.row('<tr><td class="c">'+(i+1)+'</td><td>'+E(x.name)+'</td><td class="c">'+E(I.type||'')+'</td>'+(multi?'<td class="c">'+x.days.sort().map(function(y){var p=y.split('-');return(+p[2])+'/'+(+p[1])}).join(', ')+'</td>':'')+'<td class="c">'+(E(x.lot)||'–')+'</td><td class="c">'+(x.exp?d2(x.exp):'–')+'</td><td class="n b">'+x.q.toLocaleString()+'</td><td class="c">'+E(I.unit||'')+'</td><td class="c"><span class="bx" style="width:13px;height:13px;margin:0"></span></td></tr>')});
+  var P=a4Pager(first,cont,docno,land?'land':''),dw=land?Math.max(26,Math.min(44,Math.floor(560/nd))):Math.min(70,Math.floor(300/nd));
+  var dh=DS.map(function(y){var p=y.split('-');return'<th class="dy">'+(+p[2])+'/'+(+p[1])+'</th>'}).join('');
+  P.table(function(){return'<table class="rg cp rx"><colgroup><col style="width:30px"><col><col style="width:'+(land?64:72)+'px"><col style="width:46px">'+DS.map(function(){return'<col style="width:'+dw+'px">'}).join('')+'<col style="width:50px"><col style="width:76px"><col style="width:44px"></colgroup>'+
+    '<thead><tr><th rowspan="2">ที่</th><th rowspan="2">รายการ</th><th rowspan="2">ประเภท</th><th rowspan="2">หน่วย</th><th colspan="'+nd+'">จำนวนที่รับ (วันที่)</th><th rowspan="2">รวม</th><th rowspan="2">EXP<br>ใกล้สุด</th><th rowspan="2">ตรวจ ✓</th></tr><tr>'+dh+'</tr></thead><tbody></tbody></table>'});
+  R.forEach(function(x,i){var I=IT[x.key]||{};
+    P.row('<tr><td class="c">'+(i+1)+'</td><td>'+E(x.name)+'</td><td class="c">'+E(I.type||'')+'</td><td class="c">'+E(I.unit||'')+'</td>'+DS.map(function(y){return'<td class="c">'+(x.q[y]?x.q[y].toLocaleString():'')+'</td>'}).join('')+'<td class="n b">'+x.t.toLocaleString()+'</td><td class="c">'+(x.exp?d2(x.exp):'–')+'</td><td class="c"><span class="bx" style="width:13px;height:13px;margin:0"></span></td></tr>')});
+  P.row('<tr class="tt"><td colspan="4" class="c b">รวมทั้งหมด</td>'+DS.map(function(y){var s=0;R.forEach(function(x){s+=x.q[y]||0});return'<td class="c b">'+s.toLocaleString()+'</td>'}).join('')+'<td class="n b">'+tq.toLocaleString()+'</td><td></td><td></td></tr>');
   var sg=function(t){return'<div><div class="ln"></div><div>ลงชื่อ '+t+'</div><div class="p">( .................................... )</div><div class="p">วันที่ ......../......../........</div></div>'};
   P.put('<div class="rsg">'+sg('ผู้รับของ')+sg('หัวหน้าหน่วย (ผู้ตรวจสอบ)')+'</div>');
-  P.done();RC.pages=P.pages;RC.name=docno;RC.title='ใบรับเบิก';RC.land=false;repCountShow()}
+  P.done();RC.pages=P.pages;RC.name=docno;RC.title='ใบรับเบิก';RC.land=land;repCountShow()}
 function repGo(){if(MKIND[REP.kind]){repMonthlyGo();return}
   if(!REP.from||!REP.to){alert('กรุณาเลือกวันที่');return}
   var k=REP.kind;toast('กำลังสร้างรายงาน…','#1F5C4A');
