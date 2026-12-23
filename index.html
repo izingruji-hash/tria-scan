@@ -218,7 +218,7 @@
   .a4c h1{font-size:24px;margin:12px 0 0;text-align:center;line-height:1.25}.a4c .rs{text-align:center;font-size:15px;color:#3F504C;margin-bottom:8px}
   .a4c .rc{font-size:13px;color:#3F504C;margin:8px 0 2px}
   .a4c .ri{width:100%;border-collapse:collapse;margin:2px 0 8px}.a4c .ri td{border:1px solid #C9D6D2;padding:4px 9px;width:33.3%;line-height:1.3}.a4c .ri small{display:block;font-size:11px;color:#5A6B67}.a4c .ri b{font-size:14px}
-  .a4c .rk{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:4px 0 6px}.a4c .rk div{border:1px solid #C9D6D2;border-radius:8px;text-align:center;padding:5px 2px;line-height:1.2}
+  .a4c .rk{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:4px 0 6px}.a4c .rg.cp td{padding:2px 5px;line-height:1.2;font-size:12px}.a4c .rk.r3{grid-template-columns:repeat(3,1fr)}.a4c .rk div{border:1px solid #C9D6D2;border-radius:8px;text-align:center;padding:5px 2px;line-height:1.2}
   .a4c .rk b{display:block;font-size:22px}.a4c .rk span{font-size:11.5px;color:#3F504C}.a4c .rk .g b{color:#1F5C4A}.a4c .rk .r b{color:#B42318}.a4c .rk .o b{color:#9A4A00}.a4c .rk .m b{color:#5A6B67}
   .a4c .bd{flex:1;overflow:hidden;position:relative}.a4c h2{font-size:16px;margin:10px 0 5px;color:#1F5C4A}
   .a4c .rg{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}.a4c .rg th{background:#1F5C4A;color:#fff;font-weight:700;padding:6px 3px;border:1px solid #1F5C4A;text-align:center;line-height:1.2}
@@ -1647,17 +1647,32 @@ function drawRep(){if(!$('mbox'))return;
     '<label style="display:block;margin-top:10px">ช่วงวันที่</label><div class="row" style="gap:6px;align-items:center"><input type="date" id="repF" value="'+REP.from+'" onchange="REP.from=this.value;REP.chip=\'\';if(REP.to<REP.from)REP.to=REP.from;drawRep()" style="flex:1"><span>ถึง</span><input type="date" id="repT" value="'+REP.to+'" onchange="REP.to=this.value;REP.chip=\'\';if(REP.to<REP.from)REP.from=REP.to;drawRep()" style="flex:1"></div>'+
     '<div class="chips" style="margin-top:6px">'+chip('today','วันนี้')+chip('yest','เมื่อวาน')+chip('7','7 วัน')+chip('month','เดือนนี้')+chip('last','เดือนที่แล้ว')+'</div>')+
     '<div class="row" style="margin-top:12px"><button class="btn" style="flex:2;min-height:52px" onclick="repGo()">เปิดหน้า A4</button><button class="btn gray" style="flex:1" onclick="closeModal()">ปิด</button></div>'}
+// ใบรายการรับเบิก: สร้างเป็นรูป A4 ในแอป (ไม่เปิดแท็บใหม่ — มือถือจะพักหน้าแอปไว้จนรายงานค้าง)
+function repRecv(d){var E=esc,IT={};d.items.forEach(function(r){IT[r[0]]={type:r[2],unit:r[3]}});
+  var now=d.now.split(' '),docno='RCV-'+beYmd(d.from)+(d.to!==d.from?'-'+beYmd(d.to):''),multi=d.from!==d.to,
+      times=d.rows.map(function(r){return r[1]}).sort(),t0=times[0],t1=times[times.length-1],
+      when=t0.slice(0,10)===t1.slice(0,10)?thD(t0.slice(0,10))+' · '+t0.slice(11)+(t1!==t0?'–'+t1.slice(11):'')+' น.':thD(t0.slice(0,10))+' – '+thD(t1.slice(0,10)),
+      staff=[],G={};
+  d.rows.forEach(function(r){if(r[7]&&staff.indexOf(r[7])<0)staff.push(r[7]);var k=r[2]+'|'+r[4]+'|'+r[5],x=G[k]||(G[k]={key:r[2],name:r[3],lot:r[4],exp:r[5],q:0,days:[]});x.q+=r[6];var dy=r[1].slice(0,10);if(x.days.indexOf(dy)<0)x.days.push(dy)});
+  var R=Object.keys(G).map(function(k){return G[k]}).sort(function(a,b){return nameCmp(a.name,b.name)||(a.exp<b.exp?-1:a.exp>b.exp?1:0)}),
+      tq=R.reduce(function(s,x){return s+x.q},0),ni={};R.forEach(function(x){ni[x.key]=1});
+  var head='<div class="rh"><img src="'+LOGO+'"><div class="ro"><b>TRIA Medical Wellness Center</b><span>ศูนย์ศัลยกรรมตกแต่งและปลูกผม · Plastic Surgery &amp; Hair Center</span></div><div class="rn"><small>เลขที่เอกสาร</small><b>'+docno+'</b></div></div>',
+      first=head+'<h1>ใบรายการรับเบิกเวชภัณฑ์</h1><div class="rs">'+repSpan(d)+'</div>'+
+        '<table class="ri"><tr><td><small>วันที่ / เวลาที่รับ</small><b>'+when+'</b></td><td><small>ผู้รับ (สแกนเข้าระบบ)</small><b>'+E(staff.join(', ')||'–')+'</b></td><td><small>พิมพ์เมื่อ</small><b>'+thD(now[0])+' · '+now[1]+' น.</b></td></tr></table>'+
+        '<div class="rk r3"><div><b>'+Object.keys(ni).length+'</b><span>รายการ</span></div><div><b>'+R.length+'</b><span>Lot / EXP</span></div><div class="g"><b>'+tq.toLocaleString()+'</b><span>จำนวนรวม (หน่วย)</span></div></div>',
+      cont=head+'<div class="rc">ใบรายการรับเบิกเวชภัณฑ์ · '+repSpan(d)+' (ต่อ)</div>';
+  var P=a4Pager(first,cont,docno);
+  P.table(function(){return'<table class="rg cp"><colgroup><col style="width:32px"><col><col style="width:78px">'+(multi?'<col style="width:70px">':'')+'<col style="width:66px"><col style="width:84px"><col style="width:56px"><col style="width:52px"><col style="width:50px"></colgroup><thead><tr><th>ที่</th><th>รายการ</th><th>ประเภท</th>'+(multi?'<th>วันที่รับ</th>':'')+'<th>Lot</th><th>EXP</th><th>จำนวน</th><th>หน่วย</th><th>ตรวจ ✓</th></tr></thead><tbody></tbody></table>'});
+  R.forEach(function(x,i){var I=IT[x.key]||{};P.row('<tr><td class="c">'+(i+1)+'</td><td>'+E(x.name)+'</td><td class="c">'+E(I.type||'')+'</td>'+(multi?'<td class="c">'+x.days.sort().map(function(y){var p=y.split('-');return(+p[2])+'/'+(+p[1])}).join(', ')+'</td>':'')+'<td class="c">'+(E(x.lot)||'–')+'</td><td class="c">'+(x.exp?d2(x.exp):'–')+'</td><td class="n b">'+x.q.toLocaleString()+'</td><td class="c">'+E(I.unit||'')+'</td><td class="c"><span class="bx" style="width:13px;height:13px;margin:0"></span></td></tr>')});
+  var sg=function(t){return'<div><div class="ln"></div><div>ลงชื่อ '+t+'</div><div class="p">( .................................... )</div><div class="p">วันที่ ......../......../........</div></div>'};
+  P.put('<div class="rsg">'+sg('ผู้รับของ')+sg('หัวหน้าหน่วย (ผู้ตรวจสอบ)')+'</div>');
+  P.done();RC.pages=P.pages;RC.name=docno;RC.title='ใบรับเบิก';RC.land=false;repCountShow()}
 function repGo(){if(MKIND[REP.kind]){repMonthlyGo();return}
   if(!REP.from||!REP.to){alert('กรุณาเลือกวันที่');return}
-  var w=null;if(REP.kind!=='count')try{w=window.open('','_blank')}catch(e){}
-  if(w)w.document.write('<meta charset="utf-8"><p style="font:18px sans-serif;padding:30px">กำลังสร้างรายงาน…</p>');
   var k=REP.kind;toast('กำลังสร้างรายงาน…','#1F5C4A');
   run('getReport',S.pin,k,REP.from,REP.to).then(function(d){
-    if(!d.rows.length){if(w)w.close();alert('ไม่มีรายการ'+(k==='count'?'ตรวจนับ':'รับเบิก')+'ในช่วง '+thD(d.from)+(d.to!==d.from?' – '+thD(d.to):''));return}
-    if(k==='count'){closeModal();repCount(d);return}
-    var h=repHtml(d);
-    if(w){w.document.open();w.document.write(h);w.document.close()}else repFrame(h);
-    closeModal()}).catch(function(e){if(w)w.close();alert('สร้างรายงานไม่ได้: '+e.message)})}
+    if(!d.rows.length){alert('ไม่มีรายการ'+(k==='count'?'ตรวจนับ':'รับเบิก')+'ในช่วง '+thD(d.from)+(d.to!==d.from?' – '+thD(d.to):''));return}
+    closeModal();if(k==='count')repCount(d);else repRecv(d)}).catch(function(e){alert('สร้างรายงานไม่ได้: '+e.message)})}
 // เปิดป๊อปอัปไม่ได้ (บางเบราว์เซอร์บล็อก) → แสดงเต็มจอในแอปแทน
 function repFrame(h){var o=$('repOv');if(!o){o=document.createElement('div');o.id='repOv';document.body.appendChild(o)}
   o.innerHTML='<div class="repbar"><button onclick="$(\'repIf\').contentWindow.print()">🖨️ พิมพ์ / PDF</button><button onclick="$(\'repOv\').remove()">✕ ปิด</button></div><iframe id="repIf"></iframe>';
