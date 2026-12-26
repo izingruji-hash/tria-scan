@@ -246,6 +246,20 @@
   .rva{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2EAE8}.rva button{flex:1;min-height:52px;font:inherit;font-size:16px;font-weight:700;border:0;border-radius:16px;background:#1F5C4A;color:#fff}.rva .pr{background:#24508f}
   .a4c.land{width:1123px;height:794px;padding:26px 30px 16px}
   .a4c .rx th.dy{font-size:11px;padding:3px 1px}.a4c .rx thead th{vertical-align:middle}.a4c .rx tr.tt td{background:#E4EFE9;border-top:2px solid #1F5C4A}
+  /* ตรวจนับหลาย Lot ในหน้าเดียว */
+  .cwarn{background:#FFF4E0;border:1.5px solid #E8B04B;color:#7A4A00;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}.cwarn small{display:block;margin-top:4px}
+  .cw-l{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:13px}
+  .cnth{margin:8px 0 4px;line-height:1.35}.cnth small{display:block;color:var(--mute,#5A6B67);font-size:12px}
+  .cr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"i q" "r r";gap:4px 8px;align-items:center;background:#fff;border:1.5px solid #E2EAE8;border-radius:12px;padding:8px 10px;margin:6px 0}
+  .cr.done{border-color:#2D6B57;background:#F3F8F5}.cr.seen{border-style:dashed}
+  .cr-i{grid-area:i;line-height:1.3;min-width:0}.cr-i b{font-size:15px}.cr-i small{display:block;color:#5A6B67;font-size:12px}
+  .cr-seen{background:#EEF2F0;border-radius:6px;padding:0 6px;font-weight:700;color:#24508f}
+  .cr-d,.cr-lot{height:36px;font-size:14px;margin:2px 0;padding:0 8px}
+  .cr-q{grid-area:q;display:flex;gap:4px;align-items:center}.cr-q button{width:38px;height:42px;border:0;border-radius:10px;background:#E4EFE9;color:#1F5C4A;font-size:20px;font-weight:700}
+  .cr-q input{width:70px;height:42px;text-align:center;font-size:18px;font-weight:800;padding:0;border-radius:10px}
+  .cr-r{grid-area:r;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;min-height:0}.cr-r:empty{display:none}
+  .cr-ok{color:#1F5C4A}.cr-lo{color:#c62828}.cr-hi{color:#b26a00}.cr-x{border:0;background:none;color:#c62828;font-size:14px}
+  .csum{text-align:center;font-size:14px;margin:6px 0;color:#3F504C}
   /* ===== ใบรายเดือน + เช็ครถ Emergency ===== */
   .reprow{display:flex;gap:8px;margin-top:10px}.reprow .repbtn{margin:0;flex:1;font-size:14px;padding:0 6px}.repbtn.ghost.em{color:#B42318;border-color:#F2C9C4}
   body:not(.t-scan) .reprow{display:none}
@@ -840,6 +854,51 @@ function calPick(iso){var el=$(CAL.id);if(el){el.value=dmyOf(iso);expHint(CAL.id
 
 // ---------- แสดงผล ----------
 function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+// ---------- ตรวจนับ: นับทุก Lot / EXP ของรายการในหน้าเดียว แล้วบันทึกพร้อมกัน ----------
+function RTOP(){return'<div class="rtop"><button onclick="$(\'result\').innerHTML=\'\';S.cur=null;camPh()" aria-label="ปิด"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div style="flex:1"><small>สแกนสำเร็จ</small><b>งาน: '+esc(lab(S.action))+'</b></div></div>'}
+function cntDay(iso){var t=isoD(new Date()),y=new Date();y.setDate(y.getDate()-1);return iso===t?'วันนี้':iso===isoD(y)?'เมื่อวาน':thD(iso)}
+function cntWarn(r){var c=r.counted;if(!c||!c.rows.length)return'';var by=[],at=[];c.rows.forEach(function(x){if(x.by&&by.indexOf(x.by)<0)by.push(x.by);at.push(x.at)});at.sort();
+  return'<div class="cwarn"><b>⚠️ รายการนี้ตรวจนับแล้ว '+cntDay(c.day)+' เวลา '+at[at.length-1]+' น.</b>'+(by.length?' โดย '+esc(by.join(', ')):'')+
+    '<div class="cw-l">'+c.rows.map(function(x){return'<span>'+(x.exp?'EXP '+d2(x.exp):'ไม่ระบุ EXP')+(x.lot?' · Lot '+esc(x.lot):'')+' → <b>'+x.qty+'</b></span>'}).join('')+'</div>'+
+    '<small>ถ้านับใหม่ ยอดของ Lot ที่นับซ้ำจะ<b>แทนยอดเดิม</b> (ไม่บวกเพิ่ม)</small></div>'}
+function cntForm(r){var it=r.item,u=esc(it.unit||''),rows=[];
+  (r.lots||[]).filter(function(l){return l.qty>0}).forEach(function(l){rows.push({lot:l.lot||'',exp:l.exp||'',sys:l.qty,src:'cur',v:''})});
+  (r.seen||[]).forEach(function(l){rows.push({lot:l.lot||'',exp:l.exp||'',sys:0,src:'seen',v:''})});
+  if(!rows.length)rows.push({lot:'',exp:'',sys:r.stock?r.stock.bal:0,src:'cur',v:''});
+  S.cr=rows;S.crU=it.unit||'';
+  return cntWarn(r)+'<div class="cnth"><b>นับให้ครบทุก Lot / EXP แล้วกดบันทึกครั้งเดียว</b><small>ใส่ทุกช่อง ไม่เจอของ = 0 · ช่อง "เคยรับ" = Lot ที่เคยรับเข้าแต่ตอนนี้ระบบไม่มียอด</small></div>'+
+    '<div id="crows"></div><button type="button" class="btn line sm" style="width:100%;margin:6px 0" onclick="cntAdd()">➕ เจอ EXP / Lot อื่นที่ไม่อยู่ในรายการ</button>'+
+    '<div id="csum" class="csum"></div>'+
+    '<div class="row"><button class="btn gray sm" style="flex:1" onclick="cntZero()">Lot ที่ยังว่าง = 0</button></div>'+
+    '<div class="row"><button class="btn" id="cntBtn" style="flex:2" onclick="cntSave()">💾 บันทึกตรวจนับ</button><button class="btn gray" style="flex:1" onclick="$(\'result\').innerHTML=\'\';S.cur=null;camPh()">ยกเลิก</button></div>'}
+function cntDraw(){var el=$('crows');if(!el)return;var u=esc(S.crU);
+  el.innerHTML=S.cr.map(function(x,i){var has=x.v!=='',n=parseInt(x.v,10),d=has?n-x.sys:0,res=!has?'':d===0?'<span class="cr-ok">✓ ตรง</span>':d<0?'<span class="cr-lo">ขาด '+(-d)+'</span>':'<span class="cr-hi">เกิน '+d+'</span>';
+    var lab=x.src==='new'?'<input type="date" value="'+esc(x.exp)+'" onchange="S.cr['+i+'].exp=this.value" class="cr-d"><input placeholder="Lot (ถ้ามี)" value="'+esc(x.lot)+'" oninput="S.cr['+i+'].lot=this.value" class="cr-lot">'
+      :'<b>'+(x.exp?'EXP '+d2(x.exp):'ไม่ระบุ EXP')+'</b>'+(x.lot?'<small>Lot '+esc(x.lot)+'</small>':'')+'<small>'+(x.src==='seen'?'<span class="cr-seen">เคยรับ</span> ระบบ 0':'ระบบ <b>'+x.sys+'</b> '+u)+'</small>';
+    return'<div class="cr'+(has?' done':'')+(x.src==='seen'?' seen':'')+'"><div class="cr-i">'+lab+'</div><div class="cr-q"><button type="button" onclick="cntStep('+i+',-1)">−</button><input type="number" inputmode="numeric" min="0" placeholder="นับได้" value="'+esc(x.v)+'" oninput="cntSet('+i+',this.value)"><button type="button" onclick="cntStep('+i+',1)">+</button></div><div class="cr-r">'+res+(x.src==='new'?'<button class="cr-x" onclick="S.cr.splice('+i+',1);cntDraw()">✕</button>':'')+'</div></div>'}).join('');
+  cntSum()}
+function cntNeed(x){return true}   // ต้องใส่ทุกช่อง (ไม่เจอ = 0) ถึงจะบันทึกได้
+function cntSum(){var need=S.cr.filter(cntNeed),done=need.filter(function(x){return x.v!==''}).length,tot=0,sys=0;
+  S.cr.forEach(function(x){if(x.v!=='')tot+=parseInt(x.v,10)||0;sys+=x.sys});
+  $('csum').innerHTML='นับแล้ว <b>'+done+' / '+need.length+'</b> Lot · รวมนับได้ <b>'+tot+'</b> · ระบบ '+sys+' '+esc(S.crU);
+  var b=$('cntBtn');if(b){var left=need.length-done;b.textContent=left?'นับอีก '+left+' Lot ก่อนบันทึก':'💾 บันทึกตรวจนับ ('+S.cr.filter(function(x){return x.v!==''}).length+' Lot)';b.classList.toggle('gray',!!left)}}
+function cntSet(i,v){S.cr[i].v=v===''?'':String(Math.max(0,parseInt(v,10)||0));var row=document.querySelectorAll('#crows .cr')[i];
+  if(row){var x=S.cr[i],has=x.v!=='',d=has?parseInt(x.v,10)-x.sys:0;row.classList.toggle('done',has);row.querySelector('.cr-r').innerHTML=(!has?'':d===0?'<span class="cr-ok">✓ ตรง</span>':d<0?'<span class="cr-lo">ขาด '+(-d)+'</span>':'<span class="cr-hi">เกิน '+d+'</span>')+(x.src==='new'?'<button class="cr-x" onclick="S.cr.splice('+i+',1);cntDraw()">✕</button>':'')}
+  cntSum()}
+function cntStep(i,d){var x=S.cr[i],c=x.v===''?(d>0?x.sys-1:x.sys+1):parseInt(x.v,10);cntSet(i,String(Math.max(0,c+d)));var inp=document.querySelectorAll('#crows .cr input[type=number]')[i];if(inp)inp.value=S.cr[i].v}
+function cntAdd(){S.cr.push({lot:'',exp:'',sys:0,src:'new',v:''});cntDraw();var d=document.querySelectorAll('#crows .cr-d');if(d.length)d[d.length-1].focus()}
+function cntZero(){S.cr.forEach(function(x){if(x.v===''&&cntNeed(x))x.v='0'});cntDraw()}
+function cntSave(){var r=S.cur;if(!r)return;var need=S.cr.filter(cntNeed),left=need.filter(function(x){return x.v===''});
+  if(left.length){alert('ยังไม่ได้นับ '+left.length+' Lot:\n• '+left.map(function(x){return x.src==='new'?'EXP ใหม่ที่เพิ่ม':(x.exp?'EXP '+d2(x.exp):'ไม่ระบุ EXP')+(x.lot?' Lot '+x.lot:'')}).join('\n• ')+'\n\nใส่จำนวน (ไม่เจอ = 0) หรือกด "Lot ที่ยังว่าง = 0"');return}
+  var bad=S.cr.filter(function(x){return x.src==='new'&&x.v!==''&&!x.exp&&!x.lot});
+  if(bad.length&&!confirm('มี EXP ใหม่ที่ยังไม่ได้ใส่วันหมดอายุ / Lot บันทึกต่อหรือไม่?'))return;
+  if(r.counted&&r.counted.day===isoD(new Date())&&!confirm('รายการนี้ตรวจนับไปแล้ววันนี้\nบันทึกครั้งนี้จะแทนยอดเดิมของ Lot ที่นับซ้ำ\n\nต้องการบันทึกหรือไม่?'))return;
+  var staff=store('staff')||'',rows=S.cr.filter(function(x){return x.v!==''}).map(function(x){return{lot:x.lot,exp:x.exp,qty:+x.v,sys:x.sys}});
+  var b=$('cntBtn');b.disabled=true;b.textContent='กำลังบันทึก…';
+  run('saveCount',{key:r.p.key,raw:r.p.raw,staff:staff,rows:rows},S.pin).then(function(x){
+    beep(true);toast('✅ ตรวจนับ: '+x.name+' · '+x.lots+' Lot · คงเหลือ '+x.stock+' '+(x.unit||''),'#2D6B57');
+    $('result').innerHTML='';S.cur=null;S.cr=null;camPh();if($('auto').checked)setTimeout(function(){startScan('item')},700)})
+   .catch(function(e){b.disabled=false;cntSum();beep(false);alert('บันทึกไม่สำเร็จ: '+(e.message||e))})}
 function render(r){
   S.cur=r;var p=r.p,it=r.item;
   // ใช้ / ส่ง CSSD ของที่สแกนรหัสรวม (ไม่มี EXP ในบาร์โค้ด): แสดงสถานะตาม Lot ที่หมดอายุก่อน
@@ -864,12 +923,14 @@ function render(r){
   h+='<div style="margin:6px 0"><span class="badge '+b+'">'+esc(r.status)+'</span> '+(r.lastAction?'<span class="meta">ล่าสุด: '+esc(lab(r.lastAction))+' '+esc(r.lastTime)+'</span>':'')+'</div>';
   if(!it){
     h+='<button class="btn sm" style="width:100%;background:#24508f;margin:4px 0" onclick="openLinkPop()">🔗 เป็นของที่มีในระบบแล้ว? เลือกรายการเดิม</button><div class="or">หรือ เพิ่มเป็นรายการใหม่ (ใช้รหัสนี้)</div>';
-    h+='<div class="note">สแกนครั้งแรก กรุณาตั้งชื่อ ระบบจะจำไว้ใช้ครั้งต่อไป</div>';
+    h+='<div class="note">⚠️ ตรวจให้แน่ใจว่าไม่มีรายการนี้อยู่แล้ว (กดปุ่ม 🔗 ด้านบนเพื่อค้นก่อน) · ตั้งชื่อให้ชัด แอดมินแก้ชื่อทีหลังได้ ชื่อในบันทึกจะเปลี่ยนตามทั้งหมด</div>';
     h+='<label>ชื่อรายการ</label><input id="nName" placeholder="เช่น Vicryl 4-0 SH-2 plus 75 cm">';
     h+='<div class="row"><div style="flex:1"><label>ประเภท</label><select id="nType">'+S.types.map(function(t){return'<option'+((p.kind==='cssd'?t==='CSSD':t==='เวชภัณฑ์')?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>';
     h+='<div style="flex:1"><label>หน่วย</label><input id="nUnit" placeholder="ซอง / ชิ้น / กล่อง"></div></div>';
     if(p.kind==='cssd')h+='<label>อายุปลอดเชื้อ (วัน) ตามสติกเกอร์</label><input id="nShelf" type="number" inputmode="numeric" placeholder="เช่น 30 หรือ 365">';
   }
+  if(S.action==='ตรวจนับ'&&it&&!p.uid){h+=cntForm(r)+'</div>';$('result').innerHTML=RTOP()+h;cntDraw();camPh();return}
+  if(S.action==='ตรวจนับ'&&it)h+=cntWarn(r);
   var out=S.action==='ใช้กับคนไข้'||S.action==='ส่งคืน',lots=(r.lots||[]).filter(function(l){return l.qty>0});
   S.pickLot=null;var pre=r.exp;
   if(out&&lots.length&&!p.uid){   // ของที่มีหลาย Lot/EXP: เลือกว่าหยิบจากอันไหน (ค่าเริ่มต้น = หมดอายุก่อน)
@@ -973,7 +1034,7 @@ function sim(a,b){var x=nrm(a),y=nrm(b);if(!x||!y)return 0;var N=function(v){ret
   for(var t in A){u++;if(B[t])i++}for(var t2 in B)if(!A[t2])u++;return u?i/u:0}
 function similar(name){return S.items.map(function(i){return[i[0],i[1],i[2],sim(name,i[1])]}).filter(function(x){return x[3]>=.6}).sort(function(a,b){return b[3]-a[3]}).slice(0,5)}
 function linkList(){var q=($('lq').value||'').toLowerCase();
-  $('llist').innerHTML=q.length<2?'<div class="meta" style="padding:6px">พิมพ์อย่างน้อย 2 ตัวอักษร</div>':S.items.filter(function(i){return(i[1]+' '+i[0]).toLowerCase().indexOf(q)>=0}).slice(0,12)
+  $('llist').innerHTML=q.length<2?'<div class="meta" style="padding:6px">พิมพ์อย่างน้อย 2 ตัวอักษร</div>':S.items.filter(function(i){var t=(i[1]+' '+i[0]).toLowerCase();return q.split(/\s+/).filter(Boolean).every(function(w){return t.indexOf(w)>=0})}).slice(0,12)
    .map(function(i){return'<button onclick="doLink(\''+esc(i[0]).replace(/'/g,"\\'")+'\')"><span>'+esc(i[1])+'<br><small style="color:#888">'+esc(i[0])+' · '+esc(i[2])+'</small></span><em>ผูก</em></button>'}).join('')||'<div class="meta" style="padding:6px">ไม่พบ</div>'}
 function doLink(key,sure){var p=S.cur&&S.cur.p;if(!p)return;var it=S.items.filter(function(i){return i[0]===key})[0];
   if(!sure&&!confirm('ผูกรหัส '+p.key+'\nกับ "'+(it?it[1]:key)+'"?\nครั้งต่อไปสแกนรหัสนี้จะเป็นรายการเดิม'))return;
@@ -988,7 +1049,7 @@ function openLinkPop(){var r=S.cur;if(!r||r.item)return;var p=r.p,P=r.pendCssd||
     P.map(function(x,i){return'<button data-k="'+esc(x.key)+'" class="'+(i?'':'sel')+'" onclick="lpPick(this)"><b>'+esc(x.name)+'</b><br><small style="color:#888">'+esc(x.key)+' · ส่ง '+esc(String(x.date).split(' ')[0])+' · ค้าง '+x.out+'</small></button>'}).join('')+'</div>'+
     '<button class="btn" id="lpYes" style="width:100%;margin-top:8px" onclick="doLink(S.lpSel,1)">ใช่ — เป็น '+esc(P[0].name)+'</button>';
   h+='<label style="margin-top:10px">'+(P.length?'ไม่ใช่รายการข้างบน? ':'')+'ค้นหารายการเดิมแล้วกด "ผูก"</label><input id="lq" placeholder="พิมพ์ชื่อรายการเดิม" oninput="linkList()"><div class="list" id="llist"></div>'+
-    '<button class="btn gray" style="width:100%;margin-top:10px" onclick="closeModal();var n=$(\'nName\');if(n)n.focus()">ไม่ใช่ · สร้างเป็นรายการใหม่</button>'+
+    '<button class="btn gray" style="width:100%;margin-top:10px" onclick="closeModal();var n=$(\'nName\');if(n)n.focus()">ไม่พบ · เพิ่มเป็นรายการใหม่</button>'+
     '<div class="meta" style="margin-top:8px">ผูกแล้ว ครั้งต่อไปรหัสนี้'+(p.kind==='cssd'?' (ทุกซองที่ขึ้นต้น '+esc(p.key)+')':'')+' จะเข้ารายการเดิมเองทันที ไม่ถามอีก</div>';
   $('mbox').innerHTML=h;show('modal');linkList()}
 function lpPick(b){S.lpSel=b.dataset.k;[].forEach.call(document.querySelectorAll('#lpList button'),function(x){x.classList.toggle('sel',x===b)});
@@ -1140,9 +1201,11 @@ function splitDT(v){var t=String(v||'').trim(),m,y,mo,d,tm='';
 function dayLabel(k){if(k==='?')return'ไม่ระบุวันที่';var p=k.split('-'),dt=new Date(+p[0],p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);
   var diff=Math.round((t-dt)/864e5),pre=diff===0?'วันนี้ · ':diff===1?'เมื่อวาน · ':'';
   return pre+'วัน'+DOW[dt.getDay()]+'ที่ '+(+p[2])+' '+MON[p[1]-1]+' '+(+p[0]+543)}
+// ชื่อปัจจุบันของรายการ (บันทึกเก่าเก็บชื่อตอนสแกน ถ้าแอดมินเปลี่ยนชื่อ/รวมรายการ ชื่อในบันทึกจะเป็นชื่อเดิม)
+function curName(code,old){var k=String(code||'').toUpperCase().replace(/^0+/,'');for(var i=0;i<S.items.length;i++)if(String(S.items[i][0]).toUpperCase().replace(/^0+/,'')===k)return S.items[i][1];return old||''}
 function loadLog(){$('logList').textContent='กำลังโหลด…';run('getRecent',S.pin).then(function(L){
   LOG=L.map(function(r,i){var x=splitDT(r[0]),nt=String(r[8]||'');return{i:i,key:x.key,tm:x.tm,dt:r[0],act:String(r[1]||''),name:r[2],qty:r[4]===''||r[4]==null?1:+r[4],hn:r[5],by:r[6],st:r[7],
-    nt:nt.replace(/\s*\[[^\]]*\]/g,'').trim(),aud:(nt.match(/\[[^\]]*\]/g)||[]).join(' '),row:r[9],ts:r[10],exp:r[11]||'',lot:r[12]||'',uid:r[13]||''}});
+    nt:nt.replace(/\s*\[[^\]]*\]/g,'').trim(),aud:(nt.match(/\[[^\]]*\]/g)||[]).join(' '),row:r[9],ts:r[10],exp:r[11]||'',lot:r[12]||'',uid:r[13]||'',code:String(r[14]||''),cur:curName(r[14],r[2])}});
   var days=[];LOG.forEach(function(r){if(days.indexOf(r.key)<0)days.push(r.key)});days.sort().reverse();
   var cur=$('lgDay').value;
   $('lgDay').innerHTML='<option value="all">ทุกวัน ('+days.length+' วัน)</option>'+days.map(function(k){return'<option value="'+k+'">'+dayLabel(k)+'</option>'}).join('');
@@ -1174,7 +1237,7 @@ function sumBy(L){var o={};L.forEach(function(r){o[r.act]=(o[r.act]||0)+cntQ(r)}
 function live(r){return r.act!=='ยกเลิก'}
 function drawLog(){
   var q=($('lgQ').value||'').trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('lgQx').classList.toggle('hide',!q);
-  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){if(qs.length){var t=[r.name,r.hn,r.by,r.nt,r.aud,r.lot,r.uid,lab(r.act),r.exp?d2(r.exp):''].join(' ').toLowerCase();return qs.every(function(w){return t.indexOf(w)>=0})}return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.filter(live).reduce(function(s,r){return s+cntQ(r)},0);
+  var dk=$('lgDay').value||'all',inDay=LOG.filter(function(r){if(qs.length){var t=[r.name,r.cur,r.code,r.hn,r.by,r.nt,r.aud,r.lot,r.uid,lab(r.act),r.exp?d2(r.exp):''].join(' ').toLowerCase();return qs.every(function(w){return t.indexOf(w)>=0})}return dk==='all'||r.key===dk}),tot=sumBy(inDay),all=inDay.filter(live).reduce(function(s,r){return s+cntQ(r)},0);
   // ปุ่มเลือกประเภท พร้อมจำนวนรวม (ตามวันที่เลือก)
   $('lgAct').innerHTML='<button class="'+(LA==='all'?'on':'')+'" onclick="setLA(\'all\')">ทั้งหมด<b>'+all+'</b></button>'+
     ACTS.map(function(k){return'<button class="'+(LA===k[0]?'on':'')+'" onclick="setLA(\''+k[0]+'\')">'+icon(k[0])+' '+lab(k[0])+'<b>'+(tot[k[0]]||0)+'</b></button>'}).join('');
@@ -1186,7 +1249,7 @@ function drawLog(){
     return'<div class="lg-day"><div class="lg-dh"><b>'+esc(dayLabel(k))+'</b><div class="lg-tot">'+
       ACTS.filter(function(a){return sm[a[0]]}).map(function(a){return'<span>'+icon(a[0])+' '+lab(a[0])+' '+sm[a[0]]+(a[0]==='ตรวจนับ'?' ครั้ง':'')+'</span>'}).join('')+
       '<span>รวม '+rows.filter(live).length+' ครั้ง</span></div></div>'+
-      rows.map(function(r){var ok=live(r)&&r.row;return'<div class="lg-it'+(live(r)?'':' x')+(ok?' ed':'')+'"'+(ok?' onclick="openEdit('+r.i+')"':'')+'><div class="lg-tm">'+esc(r.tm||'-')+'</div><div class="lg-bd"><div class="nm">'+esc(r.name||'-')+'</div>'+
+      rows.map(function(r){var ok=live(r)&&r.row;return'<div class="lg-it'+(live(r)?'':' x')+(ok?' ed':'')+'"'+(ok?' onclick="openEdit('+r.i+')"':'')+'><div class="lg-tm">'+esc(r.tm||'-')+'</div><div class="lg-bd"><div class="nm">'+esc(r.cur||r.name||'-')+(r.cur&&r.name&&r.cur!==r.name?'<small style="display:block;font-weight:400;color:#7D8D89;font-size:11px">ชื่อตอนสแกน: '+esc(r.name)+'</small>':'')+'</div>'+
         '<div class="sub"><span class="lg-a '+aCls(r.act)+'">'+esc(lab(r.act))+'</span>'+(r.by?'<span style="white-space:nowrap">โดย '+esc(r.by)+'</span>':'')+(r.hn?'<br>HN '+esc(r.hn):'')+(r.nt?'<br><span style="color:'+(/^ขาด/.test(r.nt)?'#c62828':/^เกิน/.test(r.nt)?'#b26a00':/^ตรงกับระบบ/.test(r.nt)?'#1F5C4A':'#6b6b6b')+';font-weight:'+(/^(ขาด|เกิน|ตรง)/.test(r.nt)?'700':'400')+'">'+esc(r.nt)+'</span>':'')+(r.exp?'<br>EXP '+d2(r.exp):'')+(r.st&&r.st!=='ไม่ทราบวันหมดอายุ'&&r.st!=='ปกติ'&&live(r)?' · '+esc(r.st):'')+(r.aud?'<br><small style="color:#8a8a8a">'+esc(r.aud)+'</small>':'')+(ok?'<br><span class="pen">✏️ แตะเพื่อแก้ไข</span>':'')+'</div></div>'+
         '<div class="lg-q">'+(r.act==='ตรวจนับ'?'<small style="font-size:11px;font-weight:600;color:#6b6b6b">นับได้</small> '+r.qty:'×'+r.qty)+'</div></div>'}).join('')+'</div>'}).join('')}
 
