@@ -994,6 +994,8 @@ function doSave(){
     var df=diffOf();if(df)rec.note=(df.d===0?'ตรงกับระบบ':(df.d<0?'ขาด '+(-df.d):'เกิน '+df.d))+' (ระบบ '+df.sys+' นับได้ '+df.cnt+')'+(rec.note?' · '+rec.note:'')}
   else if(!(parseInt(rec.qty,10)>=1)){alert('จำนวนต้องเป็นตัวเลข 1 ขึ้นไป');return}
   if(action==='ใช้กับคนไข้'&&!rec.hn&&!confirm('ยังไม่ได้ใส่ HN บันทึกต่อหรือไม่?'))return;
+  if((action==='รับเข้า'||action==='ตรวจนับ')&&/emer|อีเมอ|ฉุกเฉิน|รถ\s*e|รถ\s*ฉ/i.test($('note').value)){   // ของรถ Emergency แยกจากสต๊อกคลัง
+    if(confirm('🚑 หมายเหตุบอกว่าเป็นของรถ Emergency\n\nของบนรถ Emer แยกจากสต๊อกคลัง ไม่ต้อง'+lab(action)+'ในหน้านี้\nให้บันทึกที่เมนู 🚑 เช็ครถ Emergency แทน\n\nกด OK = ไม่บันทึก แล้วไปหน้าเช็ครถ Emergency\nกด ยกเลิก = เป็นของคลัง บันทึกตามปกติ')){$('result').innerHTML='';S.cur=null;camPh();emerOpen();return}}
   if(action==='รับเข้า'&&!rec.exp&&!confirm('ยังไม่ได้ใส่วันหมดอายุ บันทึกต่อหรือไม่?'))return;
   $('result').innerHTML='<div class="card">กำลังบันทึก…</div>';
   run('save',rec,S.pin).then(function(x){
